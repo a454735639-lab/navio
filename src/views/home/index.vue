@@ -45,12 +45,35 @@ const items = ref<ItemGroup[]>([])
 const filterItems = ref<ItemGroup[]>([])
 
 // ── 分组收起/展开 ────────────────────────────────────────────
-// 折叠状态按分组 onlyName（无则回退 id）持久化到 localStorage，
+// 折叠状态按分组稳定 id 持久化到 localStorage（兼容旧 onlyName key），
 // 刷新/换设备（同浏览器）后保持用户选择；搜索时自动展开以便看到命中项。
 const COLLAPSED_KEY = 'navio_collapsed_groups'
 
+// 用稳定的数字 id 作为折叠状态 key；旧版本按 onlyName 存储，首次加载时迁移。
 function groupKey(group: ItemGroup): string {
-  return group.onlyName || `id-${group.id}`
+  return group.id ? `id-${group.id}` : (group.onlyName || 'unnamed')
+}
+
+function migrateCollapsedKeys(groups: ItemGroup[]) {
+  const next = new Set(collapsedKeys.value)
+  let changed = false
+  for (const group of groups) {
+    if (!group.id || !group.onlyName || !next.has(group.onlyName))
+      continue
+    const stable = groupKey(group)
+    if (!next.has(stable)) {
+      next.delete(group.onlyName)
+      next.add(stable)
+      changed = true
+    }
+  }
+  if (changed) {
+    collapsedKeys.value = next
+    try {
+      localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next]))
+    }
+    catch {}
+  }
 }
 
 function loadCollapsed(): Set<string> {
@@ -68,6 +91,15 @@ function loadCollapsed(): Set<string> {
 
 const collapsedKeys = ref<Set<string>>(loadCollapsed())
 const isSearching = ref(false)
+const currentSearchKeyword = ref('')
+
+// 数据刷新后统一重建可见列表：搜索态重新过滤，非搜索态直接指向最新的 items。
+function syncVisibleList() {
+  if (isSearching.value)
+    itemFrontEndSearch(currentSearchKeyword.value)
+  else
+    filterItems.value = items.value
+}
 
 function isCollapsed(group: ItemGroup): boolean {
   // 搜索态下强制展开，避免用户以为搜不到
@@ -144,9 +176,22 @@ async function getList() {
     const { data } = await getGroupList<Common.ListResponse<ItemGroup[]>>()
     if (generation !== requestGeneration)
       return
-    items.value = data.list
-    if (filterItems.value.length === 0)
-      filterItems.value = items.value
+
+    // 先把缓存里的图标塞进新分组，再让 filterItems 指向新数组。
+    // 这样刷新后显示的就是服务端的最新分组，且后续每组返回时界面即时更新。
+    const cacheEnabled = appStore.siteSetting.isDisableItemCardCache === false
+    const cachedItems = new Map<number | string | undefined, Panel.ItemInfo[]>()
+    if (cacheEnabled) {
+      for (const group of panelState.itemGroupCardCacheData)
+        cachedItems.set(group.id ?? group.onlyName, [...(group.items ?? [])])
+    }
+    items.value = data.list.map(group => ({
+      ...group,
+      hoverStatus: false,
+      items: cachedItems.get(group.id ?? group.onlyName) ?? (group.items ? [...group.items] : []),
+    }))
+    migrateCollapsedKeys(items.value)
+    syncVisibleList()
     warmupNetworkMode(collectLanUrls(data.list), panelState.panelConfig.netModeChangeAutoMaxPingMs)
 
     // Bounded workers make each completed group visible without request storms.
@@ -159,20 +204,17 @@ async function getList() {
           continue
         try {
           const res = await getListByGroupId<Common.ListResponse<Panel.ItemInfo[]>>(group.id)
-          if (generation === requestGeneration && res.code === 0) {
+          if (generation === requestGeneration && res.code === 0)
             items.value[index].items = res.data.list
-            if (filterItems.value === items.value || filterItems.value.length === 0)
-              filterItems.value = items.value
-            if (!appStore.siteSetting.isDisableItemCardCache)
-              panelState.setItemGroupCacheData(items.value)
-          }
         }
         catch (error) { apiRespErrMsg(error) }
       }
     }
     await Promise.all(Array.from({ length: Math.min(4, data.list.length) }, worker))
     if (generation === requestGeneration) {
-      if (!appStore.siteSetting.isDisableItemCardCache)
+      syncVisibleList()
+      // 只在全部完成后写一次缓存，避免每组都同步序列化整份 localStorage。
+      if (cacheEnabled)
         panelState.setItemGroupCacheData(items.value)
       else if (panelState.itemGroupCardCacheData.length)
         panelState.setItemGroupCacheData([])
@@ -188,24 +230,24 @@ async function getList() {
 
 function replaceItemLocally(item: Panel.ItemInfo) {
   const target = items.value.find(g => g.id === item.itemIconGroupId)
-  for (const group of items.value) {
-    const index = group.items?.findIndex(i => i.id === item.id) ?? -1
-    if (index >= 0) group.items!.splice(index, 1)
+  const source = items.value.find(g => g.items?.some(i => i.id === item.id))
+  const oldIndex = source?.items?.findIndex(i => i.id === item.id) ?? -1
+
+  // 同一分组内原位替换，保持卡片位置不变；只有换分组时才移动。
+  if (source && source.id === item.itemIconGroupId && oldIndex >= 0 && source.items) {
+    source.items.splice(oldIndex, 1, item)
   }
-  if (target) {
-    target.items ||= []
-    const oldIndex = target.items.findIndex(i => i.id === item.id)
-    if (oldIndex >= 0) target.items.splice(oldIndex, 1, item)
-    else target.items.push(item)
-  }
-  // Keep the current filtered/sorted array and its group objects intact.
-  for (const group of filterItems.value) {
-    const index = group.items?.findIndex(i => i.id === item.id) ?? -1
-    if (index >= 0) {
-      if (group.id === item.itemIconGroupId) group.items!.splice(index, 1, item)
-      else group.items!.splice(index, 1)
+  else {
+    for (const group of items.value) {
+      const index = group.items?.findIndex(i => i.id === item.id) ?? -1
+      if (index >= 0) group.items!.splice(index, 1)
+    }
+    if (target) {
+      target.items ||= []
+      target.items.push(item)
     }
   }
+  syncVisibleList()
   panelState.setItemGroupCacheData(items.value)
 }
 
@@ -219,6 +261,7 @@ async function updateItemIconGroupByNet(itemIconGroupIndex: number, itemIconGrou
     const res = await getListByGroupId<Common.ListResponse<Panel.ItemInfo[]>>(itemIconGroupId)
     if (res.code === 0 && items.value[itemIconGroupIndex]) {
       items.value[itemIconGroupIndex].items = res.data.list
+      syncVisibleList()
       if (!appStore.siteSetting.isDisableItemCardCache)
         panelState.setItemGroupCacheData(items.value)
     }
@@ -230,10 +273,7 @@ function removeItemLocally(item: Panel.ItemInfo) {
     const index = group.items?.findIndex(i => i.id === item.id) ?? -1
     if (index >= 0) group.items!.splice(index, 1)
   }
-  for (const group of filterItems.value) {
-    const index = group.items?.findIndex(i => i.id === item.id) ?? -1
-    if (index >= 0) group.items!.splice(index, 1)
-  }
+  syncVisibleList()
   panelState.setItemGroupCacheData(items.value)
 }
 
@@ -435,6 +475,7 @@ onMounted(async () => {
 // 前端搜索过滤
 function itemFrontEndSearch(keyword?: string) {
   keyword = keyword?.trim()
+  currentSearchKeyword.value = keyword ?? ''
   isSearching.value = !!keyword && panelState.panelConfig.searchBoxSearchIcon === true
   if (keyword !== '' && panelState.panelConfig.searchBoxSearchIcon) {
     const filteredData: ItemGroup[] = []
@@ -592,7 +633,7 @@ onUnmounted(() => {
           <!-- 组纵向排列 -->
           <div
             v-for="(itemGroup, itemGroupIndex) in filterItems" :id="`item-group-${itemGroup.onlyName}`"
-            :key="itemGroupIndex"
+            :key="itemGroup.id ?? itemGroup.onlyName ?? itemGroupIndex"
             class="item-list group-glass mt-[18px] group-enter"
             :style="{ animationDelay: `${Math.min(itemGroupIndex, 8) * 60}ms` }"
             :class="`item-group-${itemGroup.onlyName} item-group-index-${itemGroupIndex} ${itemGroup.sortStatus ? (`border shadow-[0_8px_30px_rgba(0,0,0,0.3)] p-[16px] rounded-2xl `) : ''}`"
@@ -661,7 +702,7 @@ onUnmounted(() => {
             <!-- 详情图标 -->
             <template v-if="itemGroup.items && (!itemGroup.cardStyle || itemGroup.cardStyle.style === PanelPanelConfigStyleEnum.info)">
               <VueDraggable
-                v-model="itemGroup.items" item-key="sort" :animation="300"
+                v-model="itemGroup.items" item-key="id" :animation="300"
                 class="icon-info-box"
                 :disabled="!itemGroup.sortStatus"
               >
@@ -704,7 +745,7 @@ onUnmounted(() => {
             <!-- APP图标宫型盒子 -->
             <template v-if="itemGroup.items && itemGroup.cardStyle.style === PanelPanelConfigStyleEnum.icon">
               <VueDraggable
-                v-model="itemGroup.items" item-key="sort" :animation="300"
+                v-model="itemGroup.items" item-key="id" :animation="300"
                 class="icon-small-box"
                 filter=".not-drag"
                 :disabled="!itemGroup.sortStatus"

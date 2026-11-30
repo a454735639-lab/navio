@@ -127,11 +127,19 @@ function handleDelete(groupInfo: Panel.ItemGroupInfo) {
 function handleSaveGroup() {
   formRef.value?.validate((errors) => {
     if (!errors) {
-      edit(editModalArg.value.model).then(({ code, msg }) => {
-        if (code !== 0)
+      edit<Panel.ItemGroupInfo>(editModalArg.value.model).then(({ code, data }) => {
+        if (code !== 0) {
           ms.error(t('common.saveFail'))
+          return
+        }
 
-        refreshList()
+        // 本地补丁更新，避免 refreshList + 首页 triggerUpdate 两轮请求；
+        // 用表单模型（cardStyle 是对象）而非接口原始数据（可能是 JSON 字符串）。
+        const saved = { ...editModalArg.value.model, id: data?.id ?? editModalArg.value.model.id }
+        const index = groups.value.findIndex(g => g.id === saved.id)
+        if (index >= 0) groups.value.splice(index, 1, saved)
+        else groups.value.push(saved)
+
         triggerUpdateItemData.triggerUpdate()
         editModalArg.value.show = false
         editModalArg.value.model = { ...defaultItemGroupInfo }
