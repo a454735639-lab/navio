@@ -677,16 +677,13 @@ onUnmounted(() => {
                     loading...
                   </NEllipsis>
                   <NEllipsis
-                    v-else-if="containerState.runStatus === DockerContainerInfoState.running" :line-clamp="1"
+                    v-else-if="containerState.runStatus === DockerContainerInfoState.running" :line-clamp="2"
                     class="text-xs opacity-75"
                   >
-                    <span class="tabular-nums">{{ roundNumberToOneDecimalPlaces(containerState.cpuPercent) }}%</span>
-                    <span class="mx-1 opacity-40">·</span>
-                    <span class="tabular-nums">{{ formatMemory(containerState.memory) }}</span>
-                    <template v-if="netSpeed.tx > 0 || netSpeed.rx > 0">
-                      <span class="mx-1 opacity-40">·</span>
-                      <span class="tabular-nums">↑{{ formatNetSpeed(netSpeed.tx) }} ↓{{ formatNetSpeed(netSpeed.rx) }}</span>
-                    </template>
+                    <span class="tabular-nums">CPU:{{ roundNumberToOneDecimalPlaces(containerState.cpuPercent) }}%</span>
+                    <span class="ml-1 tabular-nums">RAM:{{ formatMemory(containerState.memory) }}</span>
+                    <br>
+                    <span class="tabular-nums opacity-70">↑{{ formatNetSpeed(netSpeed.tx) }} ↓{{ formatNetSpeed(netSpeed.rx) }}</span>
                   </NEllipsis>
                   <NEllipsis
                     v-else-if="containerState.runStatus === DockerContainerInfoState.restarting"
