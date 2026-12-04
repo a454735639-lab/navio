@@ -54,24 +54,25 @@ const updateClock = () => {
   updateCurrentDate()
 }
 
-const intervalId = setInterval(updateClock, 1000)
+let intervalId: ReturnType<typeof setInterval> | null = null
 
 onMounted(() => {
   updateClock()
-  updateCurrentDate()
+  intervalId = setInterval(updateClock, 1000)
 })
 
 onBeforeUnmount(() => {
-  clearInterval(intervalId)
+  if (intervalId)
+    clearInterval(intervalId)
 })
 </script>
 
 <template>
   <div class="clock w-full text-center">
-    <span class="clock-time text-2xl sm:text-2xl md:text-3xl font-[600]">
+    <span class="clock-time text-2xl md:text-3xl font-[600]">
       {{ currentDate.time }}
     </span>
-    <div class="hidden sm:hidden md:block">
+    <div class="sm:hidden md:block">
       <span class="clock-date mr-1">
         {{ currentDate.date }}
       </span>

@@ -52,6 +52,7 @@ onMounted(() => {
       :icon-text-icon-hide-title="iconTextIconHideTitle"
       :icon-text-color="iconTextColor"
       :icon-text="itemInfo?.title"
+      :sort-status="sortStatus"
     >
       <template #small>
         <div

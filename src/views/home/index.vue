@@ -507,19 +507,26 @@ function itemFrontEndSearch(keyword?: string) {
 }
 
 function handleSetHoverStatus(groupIndex: number, hoverStatus: boolean) {
-  if (items.value[groupIndex])
-    items.value[groupIndex].hoverStatus = hoverStatus
+  // 模板 v-for 遍历 filterItems，下标对应 filterItems 而非 items
+  const group = filterItems.value[groupIndex]
+  if (group)
+    group.hoverStatus = hoverStatus
 }
 
 function handleSetSortStatus(groupIndex: number, sortStatus: boolean) {
-  if (items.value[groupIndex])
-    items.value[groupIndex].sortStatus = sortStatus
+  const group = filterItems.value[groupIndex]
+  if (!group)
+    return
+  group.sortStatus = sortStatus
 
   // 并未保存排序重新更新数据
   if (!sortStatus) {
-    // 单独更新组
-    if (items.value[groupIndex] && items.value[groupIndex].id)
-      updateItemIconGroupByNet(groupIndex, items.value[groupIndex].id as number)
+    // 单独更新组：通过 group.id 在 items.value 里找到正确下标
+    if (group.id) {
+      const realIndex = items.value.findIndex(g => g.id === group.id)
+      if (realIndex !== -1)
+        updateItemIconGroupByNet(realIndex, group.id)
+    }
   }
 }
 
@@ -607,7 +614,7 @@ onUnmounted(() => {
             />
           </div>
 
-          <div v-show="itemCardsLoading" class="mt-20">
+          <div v-show="itemCardsLoading" class="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50">
             <Loading />
           </div>
 
@@ -673,7 +680,7 @@ onUnmounted(() => {
               <div
                 v-if="authStore.visitMode === VisitMode.VISIT_MODE_LOGIN"
                 class="group-buttons ml-2 delay-100 transition-opacity flex"
-                :class="itemGroup.hoverStatus ? 'opacity-100' : 'opacity-0'"
+                :class="itemGroup.hoverStatus ? 'opacity-100' : 'opacity-40'"
               >
                 <span class="mr-2 cursor-pointer" :title="t('common.add')" @click="toggleEditPanel(null, itemGroup.id)">
                   <SvgIcon class="text-white font-xl" icon="typcn:plus" />
@@ -802,7 +809,12 @@ onUnmounted(() => {
         v-if="panelState.panelConfig.netModeChangeAuto"
         class="float-btn flex items-center justify-center text-[11px] font-semibold select-none !w-auto px-3 whitespace-nowrap"
         :title="t('apps.baseSettings.netModeChangeAuto')"
+        role="button"
+        tabindex="0"
+        :aria-label="t('apps.baseSettings.netModeChangeAuto')"
         @click="handleNetworkChange(); refreshNetStatus()"
+        @keydown.enter.prevent="handleNetworkChange(); refreshNetStatus()"
+        @keydown.space.prevent="handleNetworkChange(); refreshNetStatus()"
       >
         <span :class="netStatus.mode === 'lan' ? 'text-green-400' : (netStatus.mode === 'tailnet' ? 'text-blue-400' : 'text-gray-300')">
           {{ labelNetwork() }}
@@ -813,7 +825,12 @@ onUnmounted(() => {
         v-if="panelState.networkMode === PanelStateNetworkModeEnum.lan && panelState.panelConfig.netModeChangeButtonShow && !panelState.panelConfig.netModeChangeAuto"
         class="float-btn flex items-center justify-center"
         :title="t('panelHome.changeToWanModel')"
+        role="button"
+        tabindex="0"
+        :aria-label="t('panelHome.changeToWanModel')"
         @click="handleChangeNetwork(PanelStateNetworkModeEnum.wan)"
+        @keydown.enter.prevent="handleChangeNetwork(PanelStateNetworkModeEnum.wan)"
+        @keydown.space.prevent="handleChangeNetwork(PanelStateNetworkModeEnum.wan)"
       >
         <SvgIcon class="text-white font-xl float-btn-icon" icon="material-symbols:lan-outline-rounded" />
       </div>
@@ -822,7 +839,12 @@ onUnmounted(() => {
         v-if="panelState.networkMode !== PanelStateNetworkModeEnum.lan && panelState.panelConfig.netModeChangeButtonShow && !panelState.panelConfig.netModeChangeAuto"
         class="float-btn flex items-center justify-center"
         :title="t('panelHome.changeToLanModel')"
+        role="button"
+        tabindex="0"
+        :aria-label="t('panelHome.changeToLanModel')"
         @click="handleChangeNetwork(PanelStateNetworkModeEnum.lan)"
+        @keydown.enter.prevent="handleChangeNetwork(PanelStateNetworkModeEnum.lan)"
+        @keydown.space.prevent="handleChangeNetwork(PanelStateNetworkModeEnum.lan)"
       >
         <SvgIcon class="text-white font-xl float-btn-icon" icon="mdi:wan" />
       </div>
@@ -832,7 +854,12 @@ onUnmounted(() => {
         v-if="panelState.networkMode !== PanelStateNetworkModeEnum.tailnet && panelState.panelConfig.netModeChangeButtonShow && !panelState.panelConfig.netModeChangeAuto"
         class="float-btn flex items-center justify-center text-[11px] font-bold text-white"
         :title="t('panelHome.useTailnet')"
+        role="button"
+        tabindex="0"
+        :aria-label="t('panelHome.useTailnet')"
         @click="handleChangeNetwork(PanelStateNetworkModeEnum.tailnet)"
+        @keydown.enter.prevent="handleChangeNetwork(PanelStateNetworkModeEnum.tailnet)"
+        @keydown.space.prevent="handleChangeNetwork(PanelStateNetworkModeEnum.tailnet)"
       >
         TS
       </div>
@@ -854,7 +881,12 @@ onUnmounted(() => {
       <div
         v-if="authStore.visitMode === VisitMode.VISIT_MODE_LOGIN"
         class="float-btn flex items-center justify-center"
+        role="button"
+        tabindex="0"
+        :aria-label="t('common.settings')"
         @click="settingModalShow = !settingModalShow"
+        @keydown.enter.prevent="settingModalShow = !settingModalShow"
+        @keydown.space.prevent="settingModalShow = !settingModalShow"
       >
         <SvgIcon class="text-white font-xl float-btn-icon" icon="majesticons-applications" />
       </div>
@@ -863,7 +895,12 @@ onUnmounted(() => {
         v-if="authStore.visitMode === VisitMode.VISIT_MODE_PUBLIC"
         class="float-btn flex items-center justify-center"
         :title="$t('panelHome.goToLogin')"
+        role="button"
+        tabindex="0"
+        :aria-label="$t('panelHome.goToLogin')"
         @click="$router.push('/login')"
+        @keydown.enter.prevent="$router.push('/login')"
+        @keydown.space.prevent="$router.push('/login')"
       >
         <SvgIcon class="text-white font-xl float-btn-icon" icon="material-symbols:account-circle" />
       </div>

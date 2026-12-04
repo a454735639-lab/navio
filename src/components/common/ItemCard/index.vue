@@ -9,6 +9,7 @@ interface Prop {
   iconTextIconHideTitle?: boolean // 隐藏小图标标题
   iconTextColor?: string // 小图标文字颜色
   iconText?: string // 小图标文字
+  sortStatus?: boolean // 拖拽排序状态下禁用 hover 位移
 }
 
 const props = withDefaults(defineProps<Prop>(), {})
@@ -23,7 +24,7 @@ const propClass = ref(props.class)
     <div
       v-if="cardTypeStyle === PanelPanelConfigStyleEnum.info"
       class="item-card-info w-full rounded-xl transition-all duration-200 flex"
-      :class="propClass"
+      :class="[propClass, { 'item-card-locked': sortStatus }]"
       :style="{
         'backgroundColor': backgroundColor ?? defaultBackground,
         '--custom-box-shadow-color': backgroundColor ?? defaultBackground,
@@ -39,7 +40,7 @@ const propClass = ref(props.class)
     >
       <div
         class="item-card-small-icon overflow-hidden rounded-xl w-[70px] h-[70px] mx-auto transition-all duration-200"
-        :class="propClass"
+        :class="[propClass, { 'item-card-locked': sortStatus }]"
         :style="{
           'backgroundColor': backgroundColor ?? defaultBackground,
           '--custom-box-shadow-color': backgroundColor ?? defaultBackground,
@@ -66,5 +67,11 @@ const propClass = ref(props.class)
   transform: translateY(-3px);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28),
     0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+}
+
+/* 拖拽排序状态下禁用 hover 位移 */
+.item-card-locked:hover {
+  transform: none;
+  box-shadow: none;
 }
 </style>

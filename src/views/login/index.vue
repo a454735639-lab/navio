@@ -112,7 +112,10 @@ const loginPost = async () => {
         loading.value = false
         router.push({ path: '/' })
       }, 400)
-    } else { loading.value = false }
+    } else { 
+      ms.error(res.msg || res.message || t('common.networkError'))
+      loading.value = false 
+    }
   } catch (error) {
     if (appStore.siteSetting.isEnableLoginCaptcha) captchaRef.value.refresh()
     apiRespErrMsg(error); loading.value = false

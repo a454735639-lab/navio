@@ -104,8 +104,14 @@ function replaceOrAppendKeywordToUrl(url: string, keyword: string) {
   return url + (keyword ? `${encodeURIComponent(keyword)}` : '')
 }
 
+let searchDebounce: ReturnType<typeof setTimeout> | null = null
+
 const handleItemSearch = () => {
-  emits('itemSearch', searchTerm.value)
+  if (searchDebounce)
+    clearTimeout(searchDebounce)
+  searchDebounce = setTimeout(() => {
+    emits('itemSearch', searchTerm.value)
+  }, 200)
 }
 
 function handleClearSearchTerm() {
@@ -195,7 +201,7 @@ onBeforeUnmount(() => {
             v-for="item, index in selectEngineList"
             :key="index"
             :title="item.title"
-            class="w-[40px] h-[40px] mr-[10px]  cursor-pointer bg-[#ffffff] flex items-center justify-center rounded-xl my-1"
+            class="w-[40px] h-[40px] mr-[10px]  cursor-pointer bg-white/10 flex items-center justify-center rounded-xl my-1"
             @click="handleEngineUpdate(item)"
           >
             <NAvatar :src="item.iconSrc" style="background-color: transparent;" :size="20" />
@@ -204,7 +210,7 @@ onBeforeUnmount(() => {
           <!-- 搜索引擎管理 -->
           <div
             v-if="authStore.visitMode === VisitMode.VISIT_MODE_LOGIN"
-            class="w-[40px] h-[40px] mr-[10px]  cursor-pointer bg-[#ffffff] flex items-center justify-center rounded-xl my-1"
+            class="w-[40px] h-[40px] mr-[10px]  cursor-pointer bg-white/10 flex items-center justify-center rounded-xl my-1"
             @click="handleOpenModalSetting"
           >
             <NAvatar style="background-color: transparent;" :size="30">

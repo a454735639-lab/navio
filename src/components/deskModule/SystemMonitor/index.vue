@@ -163,6 +163,8 @@ function handleRightMenuSelect(key: string | number) {
       }
       break
     case 'delete':
+      if (!props.allowEdit)
+        break
       dialog.warning({
         title: t('common.warning'),
         content: t('common.deleteConfirm'),
