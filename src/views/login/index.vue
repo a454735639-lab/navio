@@ -113,7 +113,7 @@ const loginPost = async () => {
         router.push({ path: '/' })
       }, 400)
     } else { 
-      ms.error(res.msg || res.message || t('common.networkError'))
+      ms.error(res.msg || t('common.networkError'))
       loading.value = false 
     }
   } catch (error) {
