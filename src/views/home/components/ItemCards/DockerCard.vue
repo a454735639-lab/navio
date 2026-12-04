@@ -678,7 +678,7 @@ onUnmounted(() => {
                   </NEllipsis>
                   <NEllipsis
                     v-else-if="containerState.runStatus === DockerContainerInfoState.running" :line-clamp="2"
-                    class="text-xs opacity-75"
+                    class="text-[10px] sm:text-xs opacity-75"
                   >
                     <span class="tabular-nums">CPU:{{ roundNumberToOneDecimalPlaces(containerState.cpuPercent) }}%</span>
                     <span class="ml-1 tabular-nums">RAM:{{ formatMemory(containerState.memory) }}</span>
