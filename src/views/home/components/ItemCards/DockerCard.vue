@@ -643,8 +643,8 @@ onUnmounted(() => {
         <NSpin :show="operationLoading" style="width: 100%;">
           <div class="flex">
             <!-- 图标 -->
-            <div class="app-icon-info-icon w-[70px] h-[70px]">
-              <div class="w-[70px] h-full flex items-center justify-center">
+            <div class="app-icon-info-icon w-[56px] h-[56px] sm:w-[70px] sm:h-[70px]">
+              <div class="w-[56px] sm:w-[70px] h-full flex items-center justify-center">
                 <ItemIcon
                   :item-icon="itemCardInfo?.icon" :size="50" class="overflow-hidden rounded-xl"
                   :color="textColor"
@@ -663,8 +663,8 @@ onUnmounted(() => {
             <!-- 文字 -->
             <!-- 如果为纯白色，将自动根据背景的明暗计算字体的黑白色 -->
             <div
-              class="text-white flex items-center"
-              :style="{ color: (!iconTextColor || iconTextColor === '#ffffff') ? textColor : iconTextColor, maxWidth: 'calc(100% - 80px)' }"
+              class="text-white flex items-center docker-metric-text"
+              :style="{ color: (!iconTextColor || iconTextColor === '#ffffff') ? textColor : iconTextColor }"
             >
               <div class="app-icon-info-text-box w-full">
                 <div class="app-icon-info-text-box-title font-semibold w-full">
@@ -769,6 +769,17 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+/* 文字区宽度跟随图标：手机图标 56px 给 64px，桌面图标 70px 给 80px */
+.docker-metric-text {
+  max-width: calc(100% - 80px);
+}
+
+@media (max-width: 639px) {
+  .docker-metric-text {
+    max-width: calc(100% - 64px);
+  }
+}
+
 .dot {
   position: absolute;
   color: white;
