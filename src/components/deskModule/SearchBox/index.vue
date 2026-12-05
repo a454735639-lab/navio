@@ -246,16 +246,19 @@ onBeforeUnmount(() => {
 <style scoped>
 .search-container {
   border: 1px solid #ccc;
-  transition: box-shadow 0.5s,backdrop-filter 0.5s;
-  padding: 2px 10px;
-  backdrop-filter:blur(2px)
+  transition: box-shadow 0.25s, backdrop-filter 0.25s, transform 0.25s;
+  padding: 4px 14px;
+  min-height: 52px;
+  border-radius: 16px;
+  backdrop-filter: blur(6px)
 }
 
 .focused, .search-container:hover {
-  box-shadow: 0px 0px 30px -5px rgba(41, 41, 41, 0.45);
-  -webkit-box-shadow: 0px 0px 30px -5px rgba(0, 0, 0, 0.45);
-  -moz-box-shadow: 0px 0px 30px -5px rgba(0, 0, 0, 0.45);
-  backdrop-filter:blur(10px)
+  box-shadow: 0 0 36px -6px rgba(255, 255, 255, 0.35), 0 8px 24px -10px rgba(0, 0, 0, 0.55);
+  -webkit-box-shadow: 0 0 36px -6px rgba(255, 255, 255, 0.35), 0 8px 24px -10px rgba(0, 0, 0, 0.55);
+  -moz-box-shadow: 0 0 36px -6px rgba(255, 255, 255, 0.35), 0 8px 24px -10px rgba(0, 0, 0, 0.55);
+  backdrop-filter:blur(14px);
+  transform: translateY(-1px);
 }
 
 .before {
@@ -270,10 +273,10 @@ input {
   background-color: transparent;
   box-sizing: border-box;
   width: 100%;
-  height: 40px;
-  padding: 10px 5px;
+  height: 44px;
+  padding: 10px 6px;
   border: none;
   outline: none;
-  font-size: 17px;
+  font-size: 18px;
 }
 </style>

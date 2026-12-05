@@ -1093,6 +1093,24 @@ html {
   }
 }
 
+/* ── 分组标题：借鉴导航站的分区强调感（左侧渐变竖条） ── */
+.group-header {
+  position: relative;
+  padding-left: 12px;
+}
+.group-header::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 14px;
+  border-radius: 3px;
+  transform: translateY(-50%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .35));
+  box-shadow: 0 0 8px rgba(255, 255, 255, .45);
+}
+
 .item-list {
   transition: background-color 0.25s, box-shadow 0.25s;
 }
