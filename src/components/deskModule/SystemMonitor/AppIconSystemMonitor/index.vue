@@ -36,11 +36,15 @@ const iconText = computed(() => {
 })
 const refreshInterval = 5000
 
-// 1Panel 浅色卡片风格：白底 + 蓝色环 + 深灰字 + 浅灰轨道
-const LIGHT_BG = '#ffffff'
-const LIGHT_TEXT = '#2b3245'
-const LIGHT_PROGRESS = '#3b82f6'
-const LIGHT_RAIL = '#e8edf5'
+// 玻璃态指标卡：半透明玻璃底 + 白字 + 彩色进度环（跟随图标色）+ 半透明轨道
+const LIGHT_BG = 'rgba(255, 255, 255, 0.10)'
+const LIGHT_TEXT = '#ffffff'
+const LIGHT_PROGRESS = '#3b82f6' // fallback：extendParam.color 未设置时使用
+const LIGHT_RAIL = 'rgba(255, 255, 255, 0.14)'
+
+// 进度环 / 光晕跟随每个监控项的图标色，保持同色系视觉统一
+const progressColor = computed(() => props.extendParam?.color || LIGHT_PROGRESS)
+const glowColor = computed(() => props.extendParam?.color || 'rgba(255,255,255,.35)')
 
 // 阈值配色（兼容旧配置未设置警告色的情况）
 const warningThreshold = computed(() => props.extendParam?.warningThreshold ?? 0)
@@ -56,6 +60,7 @@ const warningColor = computed(() => props.extendParam?.warningColor || '#ef4444'
       :icon-text="extendParam?.title || iconText"
       :icon-text-color="iconTextColor"
       :background-color="LIGHT_BG"
+      :glow="glowColor"
     >
       <template #icon>
         <!-- 图标 -->
@@ -76,7 +81,7 @@ const warningColor = computed(() => props.extendParam?.warningColor || '#ef4444'
           <CardCPU
             v-if="monitorType === MonitorType.cpu"
             :card-type-style="PanelPanelConfigStyleEnum.info"
-            :progress-color="LIGHT_PROGRESS"
+            :progress-color="progressColor"
             :progress-rail-color="LIGHT_RAIL"
             :text-color="LIGHT_TEXT"
             :refresh-interval="refreshInterval"
@@ -86,7 +91,7 @@ const warningColor = computed(() => props.extendParam?.warningColor || '#ef4444'
           <Memory
             v-else-if="monitorType === MonitorType.memory"
             :card-type-style="PanelPanelConfigStyleEnum.info"
-            :progress-color="LIGHT_PROGRESS"
+            :progress-color="progressColor"
             :progress-rail-color="LIGHT_RAIL"
             :text-color="LIGHT_TEXT"
             :refresh-interval="refreshInterval"
@@ -96,7 +101,7 @@ const warningColor = computed(() => props.extendParam?.warningColor || '#ef4444'
           <Disk
             v-else-if="monitorType === MonitorType.disk"
             :card-type-style="PanelPanelConfigStyleEnum.info"
-            :progress-color="LIGHT_PROGRESS"
+            :progress-color="progressColor"
             :progress-rail-color="LIGHT_RAIL"
             :text-color="LIGHT_TEXT"
             :path="extendParam?.path"
@@ -108,7 +113,7 @@ const warningColor = computed(() => props.extendParam?.warningColor || '#ef4444'
           <Network
             v-else-if="monitorType === MonitorType.network"
             :card-type-style="PanelPanelConfigStyleEnum.info"
-            :progress-color="LIGHT_PROGRESS"
+            :progress-color="progressColor"
             :progress-rail-color="LIGHT_RAIL"
             :text-color="LIGHT_TEXT"
             :refresh-interval="refreshInterval"
@@ -121,7 +126,7 @@ const warningColor = computed(() => props.extendParam?.warningColor || '#ef4444'
         <CardCPU
           v-if="monitorType === MonitorType.cpu"
           :card-type-style="PanelPanelConfigStyleEnum.icon"
-          :progress-color="LIGHT_PROGRESS"
+          :progress-color="progressColor"
           :progress-rail-color="LIGHT_RAIL"
           :text-color="LIGHT_TEXT"
           :refresh-interval="refreshInterval"
@@ -131,7 +136,7 @@ const warningColor = computed(() => props.extendParam?.warningColor || '#ef4444'
         <Memory
           v-else-if="monitorType === MonitorType.memory"
           :card-type-style="PanelPanelConfigStyleEnum.icon"
-          :progress-color="LIGHT_PROGRESS"
+          :progress-color="progressColor"
           :progress-rail-color="LIGHT_RAIL"
           :text-color="LIGHT_TEXT"
           :refresh-interval="refreshInterval"
@@ -141,7 +146,7 @@ const warningColor = computed(() => props.extendParam?.warningColor || '#ef4444'
         <Disk
           v-else-if="monitorType === MonitorType.disk"
           :card-type-style="PanelPanelConfigStyleEnum.icon"
-          :progress-color="LIGHT_PROGRESS"
+          :progress-color="progressColor"
           :progress-rail-color="LIGHT_RAIL"
           :text-color="LIGHT_TEXT"
           :path="extendParam?.path"
@@ -153,7 +158,7 @@ const warningColor = computed(() => props.extendParam?.warningColor || '#ef4444'
         <Network
           v-else-if="monitorType === MonitorType.network"
           :card-type-style="PanelPanelConfigStyleEnum.icon"
-          :progress-color="LIGHT_PROGRESS"
+          :progress-color="progressColor"
           :progress-rail-color="LIGHT_RAIL"
           :text-color="LIGHT_TEXT"
           :refresh-interval="refreshInterval"
