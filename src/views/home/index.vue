@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { VueDraggable } from 'vue-draggable-plus'
 import { NBackTop, NButton, useDialog, useMessage } from 'naive-ui'
-import { onMounted, onUnmounted, ref, computed } from 'vue'
+import { onMounted, onUnmounted, ref, computed, nextTick } from 'vue'
 import { AppStarter, EditItem, ItemCards } from './components'
 import { AccountSwitcher, Clock, SearchBox, SystemMonitor } from '@/components/deskModule'
 import { Loading, SvgIcon } from '@/components/common'
@@ -60,6 +60,41 @@ function scrollToGroup(group: ItemGroup) {
   const el = document.getElementById('item-group-' + (group.onlyName || ''))
   if (el)
     el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+let groupObserver: IntersectionObserver | null = null
+
+function setupGroupObserver() {
+  groupObserver?.disconnect()
+  const root = scrollContainerRef.value
+  if (!root)
+    return
+  const els: HTMLElement[] = []
+  for (const g of filterItems.value) {
+    const el = document.getElementById('item-group-' + (g.onlyName || ''))
+    if (el)
+      els.push(el)
+  }
+  if (!els.length)
+    return
+  const visible = new Set<string>()
+  groupObserver = new IntersectionObserver((entries) => {
+    for (const en of entries) {
+      const id = en.target.id.replace('item-group-', '')
+      if (en.isIntersecting)
+        visible.add(id)
+      else
+        visible.delete(id)
+    }
+    for (const g of filterItems.value) {
+      if (visible.has(g.onlyName || '')) {
+        activeGroupKey.value = groupKey(g)
+        break
+      }
+    }
+  }, { root, rootMargin: '-8% 0px -75% 0px', threshold: 0 })
+  for (const e of els)
+    groupObserver.observe(e)
 }
 
 function migrateCollapsedKeys(groups: ItemGroup[]) {
@@ -188,6 +223,7 @@ async function getList(force = false) {
     migrateCollapsedKeys(items.value)
     syncVisibleList()
     itemCardsLoading.value = false
+    nextTick(setupGroupObserver)
     return
   }
 
@@ -237,6 +273,7 @@ async function getList(force = false) {
     await Promise.all(Array.from({ length: Math.min(4, data.list.length) }, worker))
     if (generation === requestGeneration) {
       syncVisibleList()
+      nextTick(setupGroupObserver)
       // 只在全部完成后写一次缓存，避免每组都同步序列化整份 localStorage。
       if (cacheEnabled)
         panelState.setItemGroupCacheData(items.value)
@@ -565,6 +602,8 @@ onUnmounted(() => {
   if (statusTimer)
     clearInterval(statusTimer)
   stopTriggerWatch?.()
+  if (groupObserver)
+    groupObserver.disconnect()
   window.removeEventListener('online', handleNetworkChange)
   window.removeEventListener('offline', handleNetworkChange)
   document.removeEventListener('visibilitychange', handleVisibilityChange)
@@ -983,22 +1022,26 @@ html {
 .group-nav {
   display: none;
   position: fixed;
-  left: 16px;
-  top: 50%;
-  transform: translateY(-50%);
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 200px;
   z-index: 30;
   flex-direction: column;
   gap: 2px;
-  padding: 8px;
-  border-radius: 16px;
-  background: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,.06));
-  border: 1px solid rgba(255,255,255,.18);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  box-shadow: 0 12px 32px -12px rgba(0,0,0,.5);
-  max-height: 72vh;
+  padding: 24px 10px 24px;
+  background: linear-gradient(180deg, rgba(18,22,32,.78), rgba(18,22,32,.6));
+  border-right: 1px solid rgba(255,255,255,.12);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
   overflow-y: auto;
   scrollbar-width: none;
+}
+/* 内容区为左侧 sidebar 让位（大屏） */
+@media (min-width: 1024px) {
+  .scroll-container {
+    padding-left: 200px;
+  }
 }
 .group-nav::-webkit-scrollbar {
   display: none;
