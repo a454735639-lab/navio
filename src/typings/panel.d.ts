@@ -55,6 +55,7 @@ declare namespace Panel {
         networkMode: PanelStateNetworkModeEnum | null
         panelConfig: panelConfig
         itemGroupCardCacheData:ItemGroupCardCacheData[]
+        itemGroupCacheTime?: number
     }
 
     interface panelConfig {

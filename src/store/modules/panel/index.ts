@@ -62,11 +62,13 @@ export const usePanelState = defineStore('panel', {
 
     setItemGroupCacheData(data: Panel.ItemGroupCardCacheData[]) {
       this.itemGroupCardCacheData = data
+      this.itemGroupCacheTime = Date.now()
       this.recordState()
     },
 
     resetCacheData() {
       this.itemGroupCardCacheData = []
+      this.itemGroupCacheTime = 0
       this.recordState()
     },
 

@@ -165,13 +165,30 @@ async function getGlobalConfig() {
 let requestGeneration = 0
 let activeRequests = 0
 
-async function getList() {
+// 首页卡片缓存新鲜度：TTL 内重复进首页直接用缓存、不发请求；增删改(force)强制刷新。
+const ITEM_CACHE_TTL_MS = 30_000
+
+async function getList(force = false) {
+  const cacheEnabled = appStore.siteSetting.isDisableItemCardCache === false
+  const cache = panelState.itemGroupCardCacheData
+  const cacheFresh = cacheEnabled && cache.length > 0
+    && (Date.now() - (panelState.itemGroupCacheTime ?? 0)) < ITEM_CACHE_TTL_MS
+
+  // 缓存新鲜且非强制刷新：直接复用，秒开（跳过分组列表和每组详情请求）。
+  if (cacheFresh && !force) {
+    items.value = cache.map(group => ({ ...group, items: group.items ? [...group.items] : [] }))
+    migrateCollapsedKeys(items.value)
+    syncVisibleList()
+    itemCardsLoading.value = false
+    return
+  }
+
   const generation = ++requestGeneration
   activeRequests++
   itemCardsLoading.value = true
   try {
-    if (appStore.siteSetting.isDisableItemCardCache === false && panelState.itemGroupCardCacheData.length)
-      filterItems.value = panelState.itemGroupCardCacheData
+    if (cacheEnabled && cache.length)
+      filterItems.value = cache
 
     const { data } = await getGroupList<Common.ListResponse<ItemGroup[]>>()
     if (generation !== requestGeneration)
@@ -179,7 +196,6 @@ async function getList() {
 
     // 先把缓存里的图标塞进新分组，再让 filterItems 指向新数组。
     // 这样刷新后显示的就是服务端的最新分组，且后续每组返回时界面即时更新。
-    const cacheEnabled = appStore.siteSetting.isDisableItemCardCache === false
     const cachedItems = new Map<number | string | undefined, Panel.ItemInfo[]>()
     if (cacheEnabled) {
       for (const group of panelState.itemGroupCardCacheData)
@@ -463,7 +479,7 @@ onMounted(async () => {
   statusTimer = setInterval(refreshNetStatus, 2_000)
 
   // 监听触发更新列表（保存 stop 句柄，卸载时清理避免重复请求）
-  stopTriggerWatch = triggerUpdateItemDatas.onTriggered(getList)
+  stopTriggerWatch = triggerUpdateItemDatas.onTriggered(() => getList(true))
   runFooterJSCode()
 
   // 内外网自动识别：网络恢复、页面回到前台时重新探测

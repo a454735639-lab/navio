@@ -48,6 +48,7 @@ export function defaultState(): Panel.State {
     networkMode: PanelStateNetworkModeEnum.wan,
     panelConfig: { ...defaultStatePanelConfig() },
     itemGroupCardCacheData: [],
+    itemGroupCacheTime: 0,
   }
 }
 
