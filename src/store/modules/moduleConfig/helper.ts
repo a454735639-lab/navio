@@ -5,11 +5,11 @@ const LOCAL_NAME = 'moduleConfig'
 
 export interface Config {
   name: string
-  config: any
+  config: unknown
 }
 
 export interface ModuleConfigState {
-  [key: string]: any
+  [key: string]: unknown
 }
 
 export function getLocalState(): ModuleConfigState {

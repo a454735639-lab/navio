@@ -43,6 +43,48 @@ services:
 
 内网自动判定（可选）需要两条灰云 DNS 记录 + 证书，详见 [docs/NETWORK-PROBE.md](docs/NETWORK-PROBE.md)。
 
+## 本地开发 / Local development
+
+> 默认数据库是 SQLite（`conf/conf.ini` 中 `database_drive=sqlite`），首次启动自动建表 + 创建管理员账号。
+> 默认管理员密码首启时生成 12 位强随机串，**明文写在 `service/conf/firstboot.txt`**（0600 权限），首登后请删除该文件。
+
+### 1. 前端 dev server
+
+```bash
+pnpm install
+pnpm dev   # http://localhost:1003  （默认 1002，被占用时自动切到 1003）
+```
+
+`.env` 中 `VITE_PROXY_TARGET`（默认 `http://127.0.0.1:3002/`）会被 `vite.config.ts` 用作 dev proxy 的后端目标。
+
+### 2. 后端（Go，SQLite 驱动已换成纯 Go 的 `glebarez/sqlite`，无需 cgo/gcc）
+
+```bash
+# 进入 service 目录，构建主二进制（docker_tool.go 带 build tag，默认不参与）
+cd service
+go build -o ../bin/navio-service main.go
+
+# 运行时指定资源目录 + 让 SQLite 落在 service/database/database.db
+export ASSETS_DIR="$(pwd)/assets"
+../bin/navio-service
+# 监听 0.0.0.0:3002
+```
+
+可选环境变量：
+- `NAVI_INITIAL_ADMIN_PASSWORD` — 覆盖首启生成的随机管理员密码
+- `TRUSTED_PROXIES` — 可信代理白名单（逗号分隔，支持 CIDR），默认 `127.0.0.1,::1`
+- `GIN_MODE` — `release` 关闭 GIN debug 日志
+
+### 3. 验证
+
+```bash
+curl -X POST http://127.0.0.1:3002/api/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"admin","password":"<从 conf/firstboot.txt 取>"}'
+```
+
+成功返回 `{"code":0,"data":{...,"token":"..."}}`。前端登录页输入对应账号密码即可。
+
 ## 版权与许可 / License & attribution
 
 - 本项目基于 [hslr-s/sun-panel](https://github.com/hslr-s/sun-panel) 二次开发，感谢原作者。

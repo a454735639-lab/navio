@@ -21,7 +21,7 @@ const infoModalState = ref<{ show: boolean, title: string, fileInfo: File.Info |
 })
 
 function handleUploadFinish({ event }: { event?: ProgressEvent }) {
-  const target = (event as any)?.target
+  const target = (event?.target as { response?: string } | undefined)
   if (!target?.response) {
     ms.error(t('common.uploadFail'))
     return

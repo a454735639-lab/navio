@@ -22,6 +22,34 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// setupTrustedProxies 设置 Gin 的可信代理白名单。
+// 默认 127.0.0.1/::1，生产可经 TRUSTED_PROXIES 环境变量覆盖（逗号分隔，支持 CIDR 网段）。
+func setupTrustedProxies(r *gin.Engine) *gin.Engine {
+	val := os.Getenv("TRUSTED_PROXIES")
+	if val == "" {
+		val = "127.0.0.1,::1"
+	}
+	items := strings.Split(val, ",")
+	// gin SetTrustedProxies 只接受 []string，CIDR 和 IP 可以混在一个 slice 里，内部会分别解析
+	proxies := make([]string, 0, len(items))
+	for _, s := range items {
+		s = strings.TrimSpace(s)
+		if s != "" {
+			proxies = append(proxies, s)
+		}
+	}
+	if len(proxies) > 0 {
+		if err := r.SetTrustedProxies(proxies); err != nil {
+			log.Printf("[router] SetTrustedProxies failed (%s): %v; falling back to trusted-all", strings.Join(proxies, ","), err)
+			r.SetTrustedProxies(nil)
+			return r
+		}
+	} else {
+		r.SetTrustedProxies(nil)
+	}
+	return r
+}
+
 // 初始化总路由
 func InitRouters() {
 
@@ -34,6 +62,11 @@ func InitRouters() {
 
 	httpRouter := gin.Default()
 	httpsRouter := gin.Default()
+
+	// 设置可信代理，避免 Gin 默认信任所有代理的告警。
+	// 默认 127.0.0.1/::1，生产可经 TRUSTED_PROXIES 环境变量覆盖（逗号分隔，支持 CIDR）
+	httpRouter = setupTrustedProxies(httpRouter)
+	httpsRouter = setupTrustedProxies(httpsRouter)
 
 	httpRouter = InitRouter(httpRouter)
 	httpsRouter = InitRouter(httpsRouter)

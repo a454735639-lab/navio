@@ -16,7 +16,7 @@ import { useTriggerUpdateItemData } from '@/hooks/useTriggerUpdateItemData'
 import { EditItem } from '@/views/home/components'
 
 const loadingList = ref(false)
-let intervalId: any
+let intervalId: ReturnType<typeof setInterval> | undefined
 const dockerState = useDockerStore()
 const domainLinks = useDomainLinks()
 const nSpace = ref<HTMLElement | ComponentPublicInstance | null>(null)

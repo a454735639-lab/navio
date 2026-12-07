@@ -19,7 +19,7 @@ const props = withDefaults(defineProps<Prop>(), {
   warningThreshold: 0,
   warningColor: '#ef4444',
 })
-let timer: any
+let timer: ReturnType<typeof setInterval> | undefined
 const netState = ref<SystemMonitor.NetworkInfo | null>(null)
 const speed = ref({ rx: 0, tx: 0 })
 let lastRx = 0

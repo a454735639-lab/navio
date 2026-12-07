@@ -1,23 +1,31 @@
 package database
 
 import (
+	"crypto/rand"
 	"encoding/json"
+	"fmt"
 	"log"
 	"os"
 	"path"
+	"path/filepath"
 	"sun-panel/lib/cmn"
 	"sun-panel/lib/password"
 	"sun-panel/models"
 	"time"
 
+	"github.com/glebarez/sqlite"
 	"gorm.io/driver/mysql"
 	_ "gorm.io/driver/mysql"
-	"gorm.io/driver/sqlite"
-	_ "gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 	"gorm.io/gorm/schema"
 )
+
+// 切换说明：
+//   - 上游 gorm.io/driver/sqlite 依赖 mattn/go-sqlite3（cgo），无 gcc 时编译失败
+//   - github.com/glebarez/sqlite 是 pure-go 的 gorm sqlite 驱动（基于 modernc.org/sqlite），
+//     无 cgo 即可编译；API 与官方 gorm sqlite 驱动基本一致
+//   - 如需换回 cgo 版本：删掉上面 glebarez/sqlite 这行 import，加回 "gorm.io/driver/sqlite" 和 _ 别名
 
 const (
 	MYSQL  = "mysql"
@@ -141,6 +149,8 @@ func CreateDatabase(driver string, db *gorm.DB) error {
 }
 
 // 初始化一个用户,一个用户都没有的时候创建一个
+// 首启时生成 12 位随机强密码（含大小写/数字/符号），hash 入库；
+// 明文密码写到 conf/firstboot.txt（0600），并打印到日志，提示用户首启后删除。
 func NotFoundAndCreateUser(db *gorm.DB) error {
 	fUser := models.User{}
 	if err := db.First(&fUser).Error; err != nil {
@@ -153,14 +163,59 @@ func NotFoundAndCreateUser(db *gorm.DB) error {
 		fUser.Name = username
 		fUser.Status = 1
 		fUser.Role = 1
-		fUser.Password, _ = password.Hash("12345678")
+
+		// 支持用环境变量覆盖初始密码（CI / 自动化场景）
+		pw := os.Getenv("NAVI_INITIAL_ADMIN_PASSWORD")
+		if pw == "" {
+			pw = generateStrongPassword()
+		}
+		fUser.Password, _ = password.Hash(pw)
 
 		if errCreate := db.Create(&fUser).Error; errCreate != nil {
 			return errCreate
 		}
+
+		// 把明文密码写到 conf/firstboot.txt（0600），便于部署者取回
+		if err := writeFirstBootCred(username, pw); err != nil {
+			// 写失败不阻断启动，仅日志
+			log.Printf("[firstboot] failed to write cred file: %v", err)
+		}
+		log.Printf("[firstboot] default admin created. username=%s, password=%s (stored at conf/firstboot.txt; delete this file after first login)", username, pw)
 	}
 
 	return nil
+}
+
+// generateStrongPassword 生成 12 位强密码：大小写字母 + 数字 + 符号，cryptographically secure
+func generateStrongPassword() string {
+	const charset = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*-_"
+	buf := make([]byte, 12)
+	if _, err := rand.Read(buf); err != nil {
+		// 极端情况兜底（理论上不会发生）
+		return "Navio!" + time.Now().Format("20060102150405")
+	}
+	for i, b := range buf {
+		buf[i] = charset[int(b)%len(charset)]
+	}
+	return string(buf)
+}
+
+// writeFirstBootCred 把首启凭据写到 conf/firstboot.txt，权限 0600
+func writeFirstBootCred(username, plainPassword string) error {
+	dir := "conf"
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return err
+	}
+	f, err := os.Create(filepath.Join(dir, "firstboot.txt"))
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	if err := f.Chmod(0600); err != nil {
+		return err
+	}
+	_, err = f.WriteString(fmt.Sprintf("username: %s\npassword: %s\n\nPlease delete this file after your first login.\n", username, plainPassword))
+	return err
 }
 
 // legacySiteTitle 是上游历史版本写入数据库的默认站点标题。

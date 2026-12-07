@@ -8,9 +8,18 @@ import { ref } from 'vue'
 import { ItemCard } from '@/components/common'
 import type { PanelPanelConfigStyleEnum } from '@/enums'
 
+interface ExtendParam {
+  path?: string
+  title?: string
+  color?: string
+  warningThreshold?: number
+  warningColor?: string
+  [key: string]: unknown
+}
+
 interface Prop {
 //   size?: number // 默认70
-  extendParam?: any
+  extendParam?: ExtendParam
   iconTextColor?: string
   iconTextIconHideTitle?: boolean
   iconText?: string

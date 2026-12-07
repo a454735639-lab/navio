@@ -1,13 +1,13 @@
-import type { AxiosProgressEvent, AxiosResponse, GenericAbortSignal } from 'axios'
+import type { AxiosProgressEvent, AxiosResponse, GenericAbortSignal, RawAxiosRequestHeaders } from 'axios'
 import request from './axios'
 import { useAppStore, useAuthStore } from '@/store'
 
 // const loginMessageShow = false
 export interface HttpOption {
   url: string
-  data?: any
+  data?: unknown
   method?: string
-  headers?: any
+  headers?: RawAxiosRequestHeaders
   onDownloadProgress?: (progressEvent: AxiosProgressEvent) => void
   signal?: GenericAbortSignal
   beforeRequest?: () => void
@@ -51,14 +51,13 @@ function http<T = any>(
   method = method || 'GET'
 
   const params = Object.assign(typeof data === 'function' ? data() : data ?? {}, {})
-  if (!headers)
-    headers = {}
+  const mergedHeaders: Record<string, unknown> = { ...(headers as Record<string, unknown> | undefined) }
 
-  headers.token = headers.token || authStore.token
-  headers.lang = appStore.language
+  mergedHeaders.token = (mergedHeaders.token as string | undefined) || authStore.token
+  mergedHeaders.lang = appStore.language
   return method === 'GET'
-    ? request.get(url, { params, headers, signal, onDownloadProgress }).then(successHandler, failHandler)
-    : request.post(url, params, { headers, signal, onDownloadProgress }).then(successHandler, failHandler)
+    ? request.get(url, { params, headers: mergedHeaders as RawAxiosRequestHeaders, signal, onDownloadProgress }).then(successHandler, failHandler)
+    : request.post(url, params, { headers: mergedHeaders as RawAxiosRequestHeaders, signal, onDownloadProgress }).then(successHandler, failHandler)
 }
 
 export function get<T = any>(

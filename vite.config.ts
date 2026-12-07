@@ -46,6 +46,12 @@ function setupPlugins(env: ImportMetaEnv): PluginOption[] {
 export default defineConfig((env) => {
   const viteEnv = loadEnv(env.mode, process.cwd()) as unknown as ImportMetaEnv
 
+  // 开发代理目标：优先读 VITE_PROXY_TARGET，回退到 VITE_APP_API_BASE_URL，再回退到默认 3002
+  // 这样 .env 里可以不写死 127.0.0.1:3002/（生产由 nginx 同源转发）
+  const proxyTarget
+    = viteEnv.VITE_PROXY_TARGET
+      || (viteEnv.VITE_APP_API_BASE_URL ? viteEnv.VITE_APP_API_BASE_URL : 'http://127.0.0.1:3002/')
+
   return {
     resolve: {
       alias: {
@@ -59,22 +65,22 @@ export default defineConfig((env) => {
       open: false,
       proxy: {
         '/api': {
-          target: viteEnv.VITE_APP_API_BASE_URL,
+          target: proxyTarget,
           changeOrigin: true, // 允许跨域
           rewrite: path => path.replace('/api/', '/api/'),
         },
         '/uploads': {
-          target: viteEnv.VITE_APP_API_BASE_URL,
+          target: proxyTarget,
           changeOrigin: true, // 允许跨域
           rewrite: path => path.replace('/uploads/', '/uploads/'),
         },
         '/custom': {
-          target: viteEnv.VITE_APP_API_BASE_URL,
+          target: proxyTarget,
           changeOrigin: true, // 允许跨域
           rewrite: path => path.replace('/custom/', '/custom/'),
         },
         '/favicon.ico': {
-          target: viteEnv.VITE_APP_API_BASE_URL,
+          target: proxyTarget,
           changeOrigin: true, // 允许跨域
           rewrite: path => path.replace('/favicon.ico', '/favicon.ico'),
         },

@@ -129,9 +129,10 @@ export function streamContainerLogs(
         }
       }
     }
-    catch (e: any) {
-      if (e?.name !== 'AbortError')
-        onError(e?.message || 'stream error')
+    catch (e: unknown) {
+      const err = e as { name?: string; message?: string }
+      if (err?.name !== 'AbortError')
+        onError(err?.message || 'stream error')
     }
     finally {
       onClose()

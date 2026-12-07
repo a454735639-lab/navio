@@ -60,8 +60,8 @@ async function fetchData() {
     out.sort((a, b) => b.total - a.total)
     rows.value = out
   }
-  catch (e: any) {
-    errMsg.value = e?.msg || e?.message || t('apps.dockerManage.loadFailed')
+  catch (e: unknown) {
+    errMsg.value = (e as { msg?: string; message?: string })?.msg || (e as { msg?: string; message?: string })?.message || t('apps.dockerManage.loadFailed')
   }
   finally {
     loading.value = false

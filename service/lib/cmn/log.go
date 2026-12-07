@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"gopkg.in/natefinch/lumberjack.v2"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 )
@@ -216,11 +217,17 @@ func (t *LogStruct) Error(content ...string) {
 // 	return str
 // }
 
-// TODO(GgoCoder) 日志轮转
+// 日志轮转：lumberjack 按 10MB 切分，最多保留 7 个文件，7 天过期
 func InitLogger(fileName string, level zapcore.LevelEnabler) *zap.SugaredLogger {
-	fileWriteSyncer := getLogWriter(fileName)
+	rotator := &lumberjack.Logger{
+		Filename:  fileName,
+		MaxSize:   10, // MB
+		MaxBackups: 7,
+		MaxAge:    7,  // days
+		Compress:  false,
+	}
 	encoder := getEncoder()
-	core := zapcore.NewCore(encoder, zapcore.NewMultiWriteSyncer(fileWriteSyncer, zapcore.AddSync(os.Stdout)), level)
+	core := zapcore.NewCore(encoder, zapcore.NewMultiWriteSyncer(zapcore.AddSync(rotator), zapcore.AddSync(os.Stdout)), level)
 	logger := zap.New(core, zap.AddCaller())
 	return logger.Sugar()
 }

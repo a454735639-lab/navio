@@ -1,3 +1,5 @@
+//go:build docker_tool
+
 package main
 
 import (
@@ -8,6 +10,8 @@ import (
 	"github.com/docker/docker/api/types"
 )
 
+// 默认编译不生效（带 build tag "docker_tool"）。
+// 需要时：go build -tags docker_tool -o docker-list docker_tool.go
 func main() {
 	if client, err := docker.NewDockerClient(); err != nil {
 		fmt.Println("docker连接错误", err)
@@ -21,5 +25,4 @@ func main() {
 			}
 		}
 	}
-
 }

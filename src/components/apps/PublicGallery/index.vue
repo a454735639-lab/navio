@@ -36,7 +36,7 @@ async function getFileList() {
 }
 
 function handleUploadFinish({ event }: { event?: ProgressEvent }) {
-  const target = (event as any)?.target
+  const target = (event?.target as { response?: string } | undefined)
   if (!target?.response)
     return
   try {

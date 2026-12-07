@@ -78,9 +78,9 @@ async function sample(generation: number, containerId: string) {
       memData.value.shift()
     }
   }
-  catch (e: any) {
+  catch (e: unknown) {
     if (generation === sampleGeneration)
-      err.value = e?.msg || e?.message || 'error'
+      err.value = (e as { msg?: string; message?: string })?.msg || (e as { msg?: string; message?: string })?.message || 'error'
   }
   finally {
     if (generation === sampleGeneration && props.active && props.containerId === containerId)

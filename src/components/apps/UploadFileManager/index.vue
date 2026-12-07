@@ -38,13 +38,13 @@ function beforeUpload(data: { file: { name: string, type?: string } }) {
 }
 
 function handleUploadFinish({ event }: { event?: ProgressEvent }) {
-  const target = (event as any)?.target
+  const target = (event?.target as { response?: string } | undefined)
   if (!target?.response) {
     ms.error(t('common.uploadFail'))
     return
   }
   try {
-    const res = JSON.parse(target.response)
+    const res = JSON.parse(target.response) as { code?: number; msg?: string }
     if (res.code === 0)
       ms.success(t('common.success'))
     else

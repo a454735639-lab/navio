@@ -10,8 +10,17 @@ import Network from './Network.vue'
 import { SvgIcon } from '@/components/common'
 import { PanelPanelConfigStyleEnum } from '@/enums'
 
+interface ExtendParam {
+  path?: string
+  title?: string
+  color?: string
+  warningThreshold?: number
+  warningColor?: string
+  [key: string]: unknown
+}
+
 interface Prop {
-  extendParam?: any
+  extendParam?: ExtendParam
   iconTextColor?: string
   iconTextIconHideTitle: boolean
   cardTypeStyle: PanelPanelConfigStyleEnum
@@ -26,7 +35,7 @@ const iconText = computed(() => {
     case MonitorType.cpu:
       return 'CPU'
     case MonitorType.disk:
-      return props.extendParam.path
+      return props.extendParam?.path || ''
     case MonitorType.memory:
       return 'RAM'
     case MonitorType.network:
@@ -66,10 +75,10 @@ const warningColor = computed(() => props.extendParam?.warningColor || '#ef4444'
         <!-- 图标 -->
         <div class="w-[60px] h-[70px]">
           <div class="app-icon w-[60px] h-full flex items-center justify-center text-white">
-            <SvgIcon v-if="monitorType === MonitorType.cpu" icon="solar-cpu-bold" :style="{ color: extendParam.color }" style="width:35px;height:35px" />
-            <SvgIcon v-if="monitorType === MonitorType.memory" icon="material-symbols-memory-alt-rounded" :style="{ color: extendParam.color }" style="width:35px;height:35px" />
-            <SvgIcon v-if="monitorType === MonitorType.disk" icon="clarity-hard-disk-solid" :style="{ color: extendParam.color }" style="width:35px;height:35px" />
-            <SvgIcon v-if="monitorType === MonitorType.network" icon="solar-transfer-horizontal-bold" :style="{ color: extendParam.color }" style="width:35px;height:35px" />
+            <SvgIcon v-if="monitorType === MonitorType.cpu" icon="solar-cpu-bold" :style="{ color: extendParam?.color }" style="width:35px;height:35px" />
+            <SvgIcon v-if="monitorType === MonitorType.memory" icon="material-symbols-memory-alt-rounded" :style="{ color: extendParam?.color }" style="width:35px;height:35px" />
+            <SvgIcon v-if="monitorType === MonitorType.disk" icon="clarity-hard-disk-solid" :style="{ color: extendParam?.color }" style="width:35px;height:35px" />
+            <SvgIcon v-if="monitorType === MonitorType.network" icon="solar-transfer-horizontal-bold" :style="{ color: extendParam?.color }" style="width:35px;height:35px" />
           </div>
         </div>
       </template>
@@ -104,8 +113,8 @@ const warningColor = computed(() => props.extendParam?.warningColor || '#ef4444'
             :progress-color="progressColor"
             :progress-rail-color="LIGHT_RAIL"
             :text-color="LIGHT_TEXT"
-            :path="extendParam?.path"
-            :title="extendParam?.title"
+            :path="extendParam?.path || ''"
+            :title="extendParam?.title || ''"
             :refresh-interval="refreshInterval"
             :warning-threshold="warningThreshold"
             :warning-color="warningColor"
@@ -149,8 +158,8 @@ const warningColor = computed(() => props.extendParam?.warningColor || '#ef4444'
           :progress-color="progressColor"
           :progress-rail-color="LIGHT_RAIL"
           :text-color="LIGHT_TEXT"
-          :path="extendParam?.path"
-          :title="extendParam?.title"
+          :path="extendParam?.path || ''"
+          :title="extendParam?.title || ''"
           :refresh-interval="refreshInterval"
           :warning-threshold="warningThreshold"
           :warning-color="warningColor"

@@ -26,7 +26,7 @@ export interface JsonStructure {
   appName: string
   exportTime: string
   appVersion: string
-  icons?: any
+  icons?: unknown
   // styleConfig: Panel.panelConfig
   md5: string
 }
@@ -47,7 +47,7 @@ export interface Icon {
   // 以下1.5.0新增
   backgroundColor?: string
   cardType: number
-  expandParam?: any
+  expandParam?: Record<string, unknown>
 }
 
 // 图标组
@@ -119,7 +119,7 @@ export interface ImportJsonResult {
 
 // 导入json数据
 export function importJsonString(jsonString: string): ImportJsonResult | null {
-  let data: any
+  let data: unknown
   try {
     data = JSON.parse(jsonString)
   }
@@ -136,7 +136,7 @@ export function importJsonString(jsonString: string): ImportJsonResult | null {
     return null
   }
 
-  if (data.version < ALLOW_LOW_VERSION)
+  if ((jsonStruct as { version?: number }).version! < ALLOW_LOW_VERSION)
     throw new ConfigVersionLowError('')
 
   return {
@@ -149,12 +149,14 @@ export function importJsonString(jsonString: string): ImportJsonResult | null {
       return key in jsonStruct
     },
     geticons: (): IconGroup[] => {
-      return jsonStruct.icons || []
+      return (jsonStruct as { icons?: IconGroup[] }).icons || []
     },
   }
 }
 
-function transformJson(jsonData: any): JsonStructure | null {
+function transformJson(jsonData: unknown): JsonStructure | null {
+  if (typeof jsonData !== 'object' || jsonData === null || Array.isArray(jsonData))
+    return null
   // 检查必须存在的键
   const requiredKeys: Array<keyof JsonStructure> = ['version', 'appName', 'exportTime', 'appVersion', 'md5']
   for (const key of requiredKeys) {
@@ -163,16 +165,13 @@ function transformJson(jsonData: any): JsonStructure | null {
   }
 
   // 使用类型断言将 JSON 数据转换为指定类型
-  const transformedData: JsonStructure = jsonData as JsonStructure
-
-  // 返回转换后的数据
-  return transformedData
+  return jsonData as JsonStructure
 }
 
 function generateMD5(jsonString: string): string {
   try {
     // 解析 JSON 字符串
-    const data: any = JSON.parse(jsonString)
+    const data: Record<string, unknown> = JSON.parse(jsonString)
     // 移除 md5 字段及其对应的值
     removeMD5Field(data)
     // 将修改后的 JSON 对象转换回字符串
@@ -186,7 +185,7 @@ function generateMD5(jsonString: string): string {
   }
 }
 
-function removeMD5Field(obj: any): void {
+function removeMD5Field(obj: Record<string, unknown>): void {
   for (const key in obj) {
     if (key === 'md5') {
       // 移除 md5 字段

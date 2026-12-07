@@ -1,6 +1,20 @@
+# 前端依赖 / 构建产物
 node_modules/
 dist/
-service/sun-panel-build
-service/assets/bindata.go
+
+# 后端构建产物 & 本地运行目录
+service/sun-panel-build/
+service/bin/
+bin/
+service/conf/conf.ini
+service/database/
+service/uploads/
+service/runtime/
+service/lang/
+service/web/
+service/*.log
+
+# 通用
 *.log
 master.tgz
+.DS_Store

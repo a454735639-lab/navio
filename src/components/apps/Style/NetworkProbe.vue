@@ -60,8 +60,8 @@ async function load() {
     hasToken.value = data.hasToken
     cert.value = data.cert || {}
   }
-  catch (e: any) {
-    ms.error(e?.msg || String(e))
+  catch (e: unknown) {
+    ms.error((e as { msg?: string })?.msg || String(e))
   }
   finally {
     loading.value = false
@@ -76,8 +76,8 @@ async function save() {
     ms.success(t('common.success'))
     await load()
   }
-  catch (e: any) {
-    ms.error(e?.msg || String(e))
+  catch (e: unknown) {
+    ms.error((e as { msg?: string })?.msg || String(e))
   }
   finally {
     saving.value = false
@@ -92,8 +92,8 @@ async function runTest() {
     // 后端不再回传证书/私钥文件路径（避免泄露文件系统布局），仅显示 provider
     ms.success(`${data.provider}`)
   }
-  catch (e: any) {
-    ms.error(e?.msg || String(e))
+  catch (e: unknown) {
+    ms.error((e as { msg?: string })?.msg || String(e))
   }
   finally {
     testing.value = false

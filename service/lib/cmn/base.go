@@ -116,9 +116,18 @@ func GetSysVersionInfo() Version_Info {
 	c := string(cBytes)
 	info := strings.Split(c, "|")
 
+	version := "unknown"
+	code := 0
+	if len(info) >= 2 {
+		version = info[1]
+		code = StrToInt(info[0])
+	} else if len(info) == 1 {
+		version = strings.TrimSpace(info[0])
+	}
+
 	return Version_Info{
-		Version_code: StrToInt(info[0]),
-		Version:      info[1],
+		Version_code: code,
+		Version:      version,
 	}
 }
 
