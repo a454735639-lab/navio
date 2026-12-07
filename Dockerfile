@@ -20,9 +20,9 @@ ENV NODE_OPTIONS=--max-old-space-size=2048
 RUN pnpm run build
 
 # build backend
-# go.mod 需要 go >= 1.25.0（2026-12-07 工程化提交把 sqlite 换成纯 Go 驱动 glebarez，
-# 旧 alpine3.18 的 cgo 坑已不存在），直接用 golang:1.25-alpine
-FROM golang:1.25-alpine as server_image
+# go.mod 需要 go >= 1.25.0；alpine 必须 pin 3.18：3.19+ 的 musl 头文件没有 off64_t，
+# mattn/go-sqlite3(cgo，base.go/backup.go 仍用它) 编不过(历史坑 go-sqlite3#1164)
+FROM golang:1.25-alpine3.18 as server_image
 
 WORKDIR /build
 
