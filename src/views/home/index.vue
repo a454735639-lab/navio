@@ -54,14 +54,6 @@ function groupKey(group: ItemGroup): string {
   return group.id ? `id-${group.id}` : (group.onlyName || 'unnamed')
 }
 
-const activeGroupKey = ref<string>('')
-function scrollToGroup(group: ItemGroup) {
-  activeGroupKey.value = groupKey(group)
-  const el = document.getElementById('item-group-' + (group.onlyName || ''))
-  if (el)
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
-
 function migrateCollapsedKeys(groups: ItemGroup[]) {
   const next = new Set(collapsedKeys.value)
   let changed = false
@@ -583,25 +575,6 @@ onUnmounted(() => {
       }"
     />
     <div class="mask" :style="{ backgroundColor: `rgba(0,0,0,${panelState.panelConfig.backgroundMaskNumber})` }" />
-        <!-- 左侧分组导航：点击定位到对应分组 -->
-    <nav
-      v-if="!itemCardsLoading && filterItems.length > 1"
-      class="group-nav"
-      aria-label="分组导航"
-    >
-      <button
-        v-for="g in filterItems"
-        :key="groupKey(g)"
-        type="button"
-        class="group-nav-item"
-        :class="activeGroupKey === groupKey(g) ? 'is-active' : ''"
-        :title="g.title"
-        @click="scrollToGroup(g)"
-      >
-        <span class="group-nav-dot"></span>
-        <span class="group-nav-label" v-text="g.title"></span>
-      </button>
-    </nav>
 
 <div ref="scrollContainerRef" class="scroll-container absolute w-full h-full overflow-auto">
       <div
@@ -980,74 +953,6 @@ html {
 </style>
 
 <style scoped>
-.group-nav {
-  display: none;
-  position: fixed;
-  left: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 30;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px;
-  border-radius: 16px;
-  background: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,.06));
-  border: 1px solid rgba(255,255,255,.18);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  box-shadow: 0 12px 32px -12px rgba(0,0,0,.5);
-  max-height: 72vh;
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-.group-nav::-webkit-scrollbar {
-  display: none;
-}
-@media (min-width: 1024px) {
-  .group-nav {
-    display: flex;
-  }
-}
-.group-nav-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border: none;
-  border-radius: 10px;
-  background: transparent;
-  color: rgba(255,255,255,.6);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  text-align: left;
-  transition: background-color .18s, color .18s;
-}
-.group-nav-item:hover {
-  background: rgba(255,255,255,.1);
-  color: #fff;
-}
-.group-nav-item.is-active {
-  background: rgba(255,255,255,.18);
-  color: #fff;
-}
-.group-nav-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: .5;
-  flex-shrink: 0;
-}
-.group-nav-item.is-active .group-nav-dot {
-  opacity: 1;
-  transform: scale(1.3);
-}
-.group-nav-label {
-  line-height: 1.2;
-}
-
 .mask {
   position: absolute;
   top: 0;
