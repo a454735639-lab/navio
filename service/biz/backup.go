@@ -15,7 +15,7 @@ import (
 	"sun-panel/lib/file"
 	"sun-panel/models"
 
-	"gorm.io/driver/sqlite"
+	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/schema"
 )
