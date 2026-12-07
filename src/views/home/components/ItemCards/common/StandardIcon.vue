@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { NEllipsis } from 'naive-ui'
-import type { PanelPanelConfigStyleEnum } from '@/enums'
+import { PanelCardType, type PanelPanelConfigStyleEnum } from '@/enums'
 import { ItemCard, ItemIcon } from '@/components/common'
 import { defaultItemCardBackgroundColor } from '@/utils/defaultData'
 
@@ -46,7 +46,23 @@ onMounted(() => {
 
 <template>
   <div class="app-icon w-full">
-    <ItemCard
+    <!-- 小图标紧凑卡（cardType=IconCard，热门推荐同款：小圆角方形图标 + 下方小标题，一行多个） -->
+    <div v-if="itemInfo?.cardType === PanelCardType.IconCard" class="app-icon-compact flex flex-col items-center w-full">
+      <div
+        class="compact-icon overflow-hidden rounded-lg flex items-center justify-center transition-all duration-200"
+        :style="{ width: '40px', height: '40px', backgroundColor: backgroundRef }"
+      >
+        <ItemIcon :item-icon="itemInfo?.icon" :size="30" :color="textColor" />
+      </div>
+      <div
+        v-if="!iconTextIconHideTitle"
+        class="compact-title text-center cursor-pointer app-icon-text-shadow mt-[4px] w-[60px] truncate"
+        :style="{ color: (!iconTextColor || iconTextColor === '#ffffff') ? textColor : iconTextColor, fontSize: '12px', lineHeight: '1.2' }"
+      >
+        {{ itemInfo?.title }}
+      </div>
+    </div>
+    <ItemCard v-else
       :card-type-style="cardStyle"
       :background-color="backgroundColor"
       :icon-text-icon-hide-title="iconTextIconHideTitle"

@@ -1237,8 +1237,9 @@ html {
 .icon-small-box {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
-  gap: 14px;
+  /* 热门推荐同款：手机约 4 列(40px 小图标)，桌面更宽则更多列 */
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 16px;
 
 }
 
