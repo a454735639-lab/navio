@@ -531,7 +531,9 @@
     "showBadgeStatusRestarting": "重启中",
     "showBadgeStatusRunning": "运行中",
     "systemApp": "系统应用",
-    "urlNoHttpStartWarn": "提醒：链接没有以标准的“http://”或“https://”开头，如果确认无误请忽略本提醒"
+    "urlNoHttpStartWarn": "提醒：链接没有以标准的“http://”或“https://”开头，如果确认无误请忽略本提醒",
+    "smallIconCard": "小图标",
+    "smallIconCardTip": "紧凑小图标卡片，风格类似 xygalaxy；放在宫格布局的分组里效果最好"
   },
   "login": {
     "captchaCodePlaceholder": "请输入图中验证码",

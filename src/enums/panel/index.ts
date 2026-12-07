@@ -30,6 +30,7 @@ export enum PanelCardType {
   Normal = 1, // 标准卡片
   Docker = 2, // docker
   BuiltInApp = 3, // 内置应用
+  IconCard = 4, // 小图标卡片（xygalaxy 风紧凑小图标）
 
 }
 

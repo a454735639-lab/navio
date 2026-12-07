@@ -531,7 +531,9 @@
     "showBadgeStatusRestarting": "Restarting",
     "showBadgeStatusRunning": "Running",
     "systemApp": "system applications",
-    "urlNoHttpStartWarn": "Reminder: The link does not start with the standard \"http://\" or \"https://\". If it is correct, please ignore this reminder."
+    "urlNoHttpStartWarn": "Reminder: The link does not start with the standard \"http://\" or \"https://\". If it is correct, please ignore this reminder.",
+    "smallIconCard": "Small icon",
+    "smallIconCardTip": "Compact icon card (xygalaxy-like); best inside a grid-layout group"
   },
   "login": {
     "captchaCodePlaceholder": "Please enter the captcha",

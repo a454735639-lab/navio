@@ -92,6 +92,10 @@ function getOptionsCardType() {
       label: t('iconItem.builtInApp'),
       value: PanelCardType.BuiltInApp,
     },
+    {
+      label: t('iconItem.smallIconCard'),
+      value: PanelCardType.IconCard,
+    },
     // {
     //   label: t('iconItem.iframeCard'),
     //   value: 4,

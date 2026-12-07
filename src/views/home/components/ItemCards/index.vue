@@ -5,8 +5,7 @@ import NormalCard from './NormalCard.vue'
 import BuiltInApp from './BuiltInApp.vue'
 import DockerCard from './DockerCard.vue'
 
-import { PanelCardType } from '@/enums'
-import type { PanelPanelConfigStyleEnum } from '@/enums'
+import { PanelCardType, PanelPanelConfigStyleEnum } from '@/enums'
 
 interface Prop {
   cardInfo: Panel.ItemInfo
@@ -52,6 +51,23 @@ function editItem() {
         :icon-text="cardInfo?.title"
         :item-info="cardInfo"
         :card-style="cardStyle"
+        @delete="deleteItem"
+        @edit="editItem"
+      />
+    </template>
+
+    <!-- 小图标卡片（xygalaxy 风紧凑小图标，强制 icon 风格渲染，不受分组详情风格影响） -->
+    <template v-else-if="cardInfo.cardType === PanelCardType.IconCard">
+      <NormalCard
+        :sort-status="sortStatus"
+        :card-type-style="PanelPanelConfigStyleEnum.icon"
+        :background-color="backgroundColor"
+        :icon-text-icon-hide-title="iconTextIconHideTitle || false"
+        :icon-text-color="iconTextColor"
+        :icon-text-info-hide-description="iconTextInfoHideDescription || false"
+        :icon-text="cardInfo?.title"
+        :item-info="cardInfo"
+        :card-style="PanelPanelConfigStyleEnum.icon"
         @delete="deleteItem"
         @edit="editItem"
       />
