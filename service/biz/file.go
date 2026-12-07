@@ -44,7 +44,7 @@ func (p *FileType) DownloadFileAndSaveDb(db *gorm.DB, fileUrl string, userId uin
 	// 下载
 	var imgInfo *os.File
 	{
-		if imgInfo, err = siteFavicon.DownloadImage(fileUrl, savePath, 1024*1024); err != nil {
+		if imgInfo, err = siteFavicon.DownloadImage(fileUrl, savePath, 5*1024*1024); err != nil {
 			return
 		}
 	}

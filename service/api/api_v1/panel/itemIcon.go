@@ -311,7 +311,7 @@ func (a *ItemIcon) GetSiteFavicon(c *gin.Context) {
 	var imgInfo *os.File
 	{
 		var err error
-		if imgInfo, err = siteFavicon.DownloadImage(fullUrl, savePath, 1024*1024); err != nil {
+		if imgInfo, err = siteFavicon.DownloadImage(fullUrl, savePath, 5*1024*1024); err != nil {
 			apiReturn.Error(c, "acquisition failed: download"+err.Error())
 			return
 		}

@@ -64,14 +64,12 @@ func GetRemoteFileSize(url string) (int64, error) {
 
 // 下载图片
 func DownloadImage(url, savePath string, maxSize int64) (*os.File, error) {
-	// 获取远程文件大小
-	fileSize, err := GetRemoteFileSize(url)
-	if err != nil {
-		return nil, err
-	}
-
-	// 判断文件大小是否在阈值内
-	if fileSize > maxSize {
+	// 远程文件大小探测：HEAD 仅作参考，失败不阻断下载。
+	// 很多公网 CDN/图床拒绝 HEAD(403/405) 或对 HEAD 不回 Content-Length，
+	// 但 GET 能正常返回图片——这正是「预览能显示、保存却失败」的主因。
+	// 真正的大小限制改在下面的流式拷贝里用 LimitReader 兜底。
+	fileSize, sizeErr := GetRemoteFileSize(url)
+	if sizeErr == nil && fileSize > 0 && fileSize > maxSize {
 		return nil, fmt.Errorf("文件太大，不下载。大小：%d字节", fileSize)
 	}
 
@@ -100,11 +98,18 @@ func DownloadImage(url, savePath string, maxSize int64) (*os.File, error) {
 	}
 	defer file.Close()
 
-	// 将图片数据写入本地文件
-	_, err = io.Copy(file, response.Body)
-	if err != nil {
+	// 将图片数据写入本地文件；LimitReader 兜底大小上限（HEAD 不可靠时的真正防线）
+	// 多读 1 字节用于判断是否超限
+	if _, err := io.Copy(file, io.LimitReader(response.Body, maxSize+1)); err != nil {
 		return nil, err
 	}
+
+	// 实际内容超过上限：判定过大并清理残留文件
+	if fi, ferr := file.Stat(); ferr == nil && fi.Size() > maxSize {
+		os.Remove(destination)
+		return nil, fmt.Errorf("文件太大，不下载。实际大小：%d字节", fi.Size())
+	}
+
 	return file, nil
 }
 
