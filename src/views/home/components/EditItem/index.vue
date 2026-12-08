@@ -433,35 +433,34 @@ function handleResetRules() {
                 <NSelect v-model:value="model.cardType" :options="getOptionsCardType()" @update:value="handleResetRules" />
               </NFormItem>
             </NGridItem>
-
-            <NGridItem span="3 500:1">
-              <NFormItem>
-                <template #label>
-                  <span class="font-bold">
-                    {{ $t('iconItem.cardStyle') }}
-                  </span>
-                </template>
-                <div class="flex w-full items-center gap-2">
-                  <NSelect
-                    v-model:value="groupCardStyle.style"
-                    class="flex-1 min-w-0"
-                    :options="getOptionsCardStyle()"
-                  />
-                  <NButton
-                    type="primary"
-                    size="small"
-                    :disabled="!model.itemIconGroupId"
-                    @click="saveGroupCardStyle()"
-                  >
-                    {{ $t('common.save') }}
-                  </NButton>
-                </div>
-                <p class="mt-1 text-xs text-gray-400 whitespace-normal break-normal leading-5">
-                  {{ $t('iconItem.cardStyleTip') }}
-                </p>
-              </NFormItem>
-            </NGridItem>
           </NGrid>
+
+          <!-- 卡片风格（分组级）：单独全宽一行，避免 4 个 NGridItem 挤 3 列时第 4 个被挤到窄列导致提示文字竖排 -->
+          <NFormItem>
+            <template #label>
+              <span class="font-bold">
+                <NFlex align="center">
+                  {{ $t('iconItem.cardStyle') }}
+                  <STip :content="$t('iconItem.cardStyleTip')" />
+                </NFlex>
+              </span>
+            </template>
+            <div class="flex w-full items-center gap-2">
+              <NSelect
+                v-model:value="groupCardStyle.style"
+                class="flex-1 min-w-0"
+                :options="getOptionsCardStyle()"
+              />
+              <NButton
+                type="primary"
+                size="small"
+                :disabled="!model.itemIconGroupId"
+                @click="saveGroupCardStyle()"
+              >
+                {{ $t('common.save') }}
+              </NButton>
+            </div>
+          </NFormItem>
 
           <NFormItem path="onlyName">
             <template #label>
