@@ -283,3 +283,33 @@ body {
   font-size: 9px !important;
   line-height: 11px !important;
 }
+
+/* 手机端紧凑间距：图标缩小后原有间距显得过大，这里收紧。
+   全局 + !important 覆盖 scoped 与 Tailwind 间距类（scoped 的 media query
+   未随 vite 构建保留）。桌面端不受影响。 */
+@media (max-width: 500px) {
+  /* 系统状态卡片间隙与分组标题下边距 */
+  .icon-info-box,
+  .icon-small-box {
+    gap: 6px !important;
+  }
+  .system-monitor-header {
+    margin-bottom: 6px !important;
+  }
+  /* 系统状态卡片内部留白（圆环已缩到 30px） */
+  .generic-monitor-card .py-1 {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  .generic-monitor-card .mt-1 {
+    margin-top: 1px !important;
+  }
+  /* 首页分组间距与内边距 */
+  .group-glass {
+    margin-top: 7px !important;
+    padding: 9px 12px 10px !important;
+  }
+  .item-list:not(.group-glass) {
+    margin-top: 7px !important;
+  }
+}
