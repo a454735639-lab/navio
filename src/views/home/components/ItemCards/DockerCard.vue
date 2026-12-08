@@ -643,10 +643,10 @@ onUnmounted(() => {
         <NSpin :show="operationLoading" style="width: 100%;">
           <div class="flex">
             <!-- 图标 -->
-            <div class="app-icon-info-icon w-[42px] h-[42px]">
-              <div class="w-[42px] h-full flex items-center justify-center">
+            <div class="app-icon-info-icon w-[36px] h-[36px]">
+              <div class="w-[36px] h-full flex items-center justify-center">
                 <ItemIcon
-                  :item-icon="itemCardInfo?.icon" :size="36" class="overflow-hidden rounded-xl"
+                  :item-icon="itemCardInfo?.icon" :size="30" class="overflow-hidden rounded-xl"
                   :color="textColor"
                 />
               </div>
@@ -769,9 +769,9 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-/* 文字区宽度跟随图标：图标容器 42px 给 52px（含间距） */
+/* 文字区宽度跟随图标：图标容器 36px 给 46px（含间距） */
 .docker-metric-text {
-  max-width: calc(100% - 52px);
+  max-width: calc(100% - 46px);
 }
 
 .dot {
