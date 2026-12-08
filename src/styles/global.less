@@ -269,3 +269,19 @@ body {
 .docker-metric-text {
   max-width: calc(100% - 58px) !important;
 }
+
+/* 详情卡片文字：与 40px 图标等比协调。
+   图标缩小到 40px 后，原 14px 标题 + 12px 双行描述（约 60px 高）
+   比图标还高，头重脚轻；标题 12px、描述 10px 并收紧行高后
+   文字块约 38px，与 40px 图标齐平，三行信息完整保留。 */
+.app-icon-info-text-box-title,
+.app-icon-info-text-box-title .n-ellipsis {
+  font-size: 12px !important;
+  line-height: 15px !important;
+}
+
+.app-icon-info-text-box-description,
+.app-icon-info-text-box-description .n-ellipsis {
+  font-size: 10px !important;
+  line-height: 12px !important;
+}
