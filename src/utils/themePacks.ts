@@ -37,7 +37,10 @@ export interface ThemePalette {
   auroraD: string
   /** 页面底色 */
   pageBg: string
-  /** 正文强色 / 弱色 */
+  /** 正文强色 / 弱色。
+   *  HIG（Liquid Glass）：玻璃材质上的文字必须用不透明色——
+   *  alpha 文字叠在玻璃上时对比度会随玻璃后底色浮动，可能跌破 4.5:1。
+   *  因此 textMuted 一律给「合成到该模式页面底色后」的不透明 hex，不用 rgba alpha。 */
   textStrong: string
   textMuted: string
 }
@@ -74,7 +77,7 @@ const indigo: ThemePack = {
     auroraD: 'rgba(255, 168, 200, .48)',
     pageBg: '#e9edf5',
     textStrong: '#0f172a',
-    textMuted: 'rgba(71, 85, 105, .78)',
+    textMuted: '#6b7688',
   },
   dark: {
     accent: '#818cf8',
@@ -92,7 +95,7 @@ const indigo: ThemePack = {
     auroraD: 'rgba(150, 62, 116, .52)',
     pageBg: '#070b16',
     textStrong: '#f1f5ff',
-    textMuted: 'rgba(203, 213, 225, .72)',
+    textMuted: '#9aa2b1',
   },
 }
 
@@ -117,7 +120,7 @@ const sakura: ThemePack = {
     auroraD: 'rgba(255, 148, 176, .52)',
     pageBg: '#f7edf2',
     textStrong: '#2a121b',
-    textMuted: 'rgba(120, 80, 98, .78)',
+    textMuted: '#6b545d',
   },
   dark: {
     accent: '#f472b6',
@@ -135,7 +138,7 @@ const sakura: ThemePack = {
     auroraD: 'rgba(120, 50, 100, .54)',
     pageBg: '#160810',
     textStrong: '#fff1f7',
-    textMuted: 'rgba(235, 200, 215, .72)',
+    textMuted: '#a68592',
   },
 }
 
@@ -160,7 +163,7 @@ const forest: ThemePack = {
     auroraD: 'rgba(110, 210, 200, .52)',
     pageBg: '#e9f2ee',
     textStrong: '#0a1f18',
-    textMuted: 'rgba(60, 100, 85, .78)',
+    textMuted: '#425b50',
   },
   dark: {
     accent: '#34d399',
@@ -178,7 +181,7 @@ const forest: ThemePack = {
     auroraD: 'rgba(15, 90, 90, .54)',
     pageBg: '#06120e',
     textStrong: '#eafff5',
-    textMuted: 'rgba(180, 220, 205, .72)',
+    textMuted: '#83a398',
   },
 }
 
@@ -203,7 +206,7 @@ const dusk: ThemePack = {
     auroraD: 'rgba(150, 140, 255, .52)',
     pageBg: '#f4eee9',
     textStrong: '#241408',
-    textMuted: 'rgba(110, 85, 65, .78)',
+    textMuted: '#8c7766',
   },
   dark: {
     accent: '#fb923c',
@@ -221,7 +224,7 @@ const dusk: ThemePack = {
     auroraD: 'rgba(70, 60, 150, .54)',
     pageBg: '#120a06',
     textStrong: '#fff4ea',
-    textMuted: 'rgba(225, 200, 180, .72)',
+    textMuted: '#a79283',
   },
 }
 
@@ -246,7 +249,7 @@ const glacier: ThemePack = {
     auroraD: 'rgba(200, 215, 255, .52)',
     pageBg: '#eaf1f8',
     textStrong: '#0a1a2b',
-    textMuted: 'rgba(65, 90, 115, .78)',
+    textMuted: '#667b90',
   },
   dark: {
     accent: '#38bdf8',
@@ -264,7 +267,7 @@ const glacier: ThemePack = {
     auroraD: 'rgba(40, 80, 140, .54)',
     pageBg: '#050b14',
     textStrong: '#eef7ff',
-    textMuted: 'rgba(185, 210, 235, .72)',
+    textMuted: '#8597ab',
   },
 }
 
@@ -289,7 +292,7 @@ const graphite: ThemePack = {
     auroraD: 'rgba(205, 205, 215, .46)',
     pageBg: '#eceef1',
     textStrong: '#18181b',
-    textMuted: 'rgba(82, 82, 91, .78)',
+    textMuted: '#73747d',
   },
   dark: {
     accent: '#a1a1aa',
@@ -307,7 +310,7 @@ const graphite: ThemePack = {
     auroraD: 'rgba(70, 70, 85, .52)',
     pageBg: '#0c0c0e',
     textStrong: '#f4f4f5',
-    textMuted: 'rgba(190, 190, 195, .70)',
+    textMuted: '#89898d',
   },
 }
 
@@ -332,7 +335,7 @@ const cyber: ThemePack = {
     auroraD: 'rgba(180, 140, 255, .54)',
     pageBg: '#eaf4f8',
     textStrong: '#08191f',
-    textMuted: 'rgba(55, 95, 110, .78)',
+    textMuted: '#4a6573',
   },
   dark: {
     accent: '#22d3ee',
@@ -350,7 +353,7 @@ const cyber: ThemePack = {
     auroraD: 'rgba(110, 60, 200, .60)',
     pageBg: '#050a12',
     textStrong: '#e8fbff',
-    textMuted: 'rgba(170, 215, 230, .72)',
+    textMuted: '#7b9ca8',
   },
 }
 
@@ -375,7 +378,7 @@ const morandi: ThemePack = {
     auroraD: 'rgba(200, 205, 195, .48)',
     pageBg: '#f2efea',
     textStrong: '#2b2620',
-    textMuted: 'rgba(110, 100, 88, .78)',
+    textMuted: '#8b8378',
   },
   dark: {
     accent: '#c4b5a5',
@@ -393,7 +396,7 @@ const morandi: ThemePack = {
     auroraD: 'rgba(95, 98, 90, .52)',
     pageBg: '#100e0c',
     textStrong: '#f5f1ea',
-    textMuted: 'rgba(200, 190, 178, .70)',
+    textMuted: '#9a9085',
   },
 }
 
@@ -418,7 +421,7 @@ const abyss: ThemePack = {
     auroraD: 'rgba(160, 175, 235, .52)',
     pageBg: '#eaeff8',
     textStrong: '#0a1533',
-    textMuted: 'rgba(58, 78, 120, .78)',
+    textMuted: '#6b7d95',
   },
   dark: {
     accent: '#60a5fa',
@@ -436,7 +439,7 @@ const abyss: ThemePack = {
     auroraD: 'rgba(45, 60, 140, .58)',
     pageBg: '#040814',
     textStrong: '#eaf2ff',
-    textMuted: 'rgba(175, 200, 235, .72)',
+    textMuted: '#8ba0b8',
   },
 }
 

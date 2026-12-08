@@ -38,11 +38,18 @@ type LoginCardStyle = 'glass' | 'soft'
 const CARD_STYLE_KEY = 'navio_login_card_style'
 
 function readCardStyle(): LoginCardStyle {
+  // HIG（Assistive）：系统「降低透明度」时默认退回柔和实心底，
+  // 不破坏材质层级但仍保证文字对比度；尊重用户已显式存过的选择。
+  const prefersReduced
+    = typeof window !== 'undefined'
+    && window.matchMedia?.('(prefers-reduced-transparency: reduce)').matches
+  const fallback: LoginCardStyle = prefersReduced ? 'soft' : 'glass'
   try {
-    return localStorage.getItem(CARD_STYLE_KEY) === 'soft' ? 'soft' : 'glass'
+    const saved = localStorage.getItem(CARD_STYLE_KEY)
+    return saved === 'soft' ? 'soft' : saved === 'glass' ? 'glass' : fallback
   }
   catch {
-    return 'glass'
+    return fallback
   }
 }
 
@@ -812,5 +819,47 @@ onMounted(() => {
   .card-style-glass.dark .card { background: rgba(18, 24, 38, .95); }
   .card-style-glass .field :deep(.n-input) { background-color: rgba(255, 255, 255, .85); }
   .card-style-glass.dark .field :deep(.n-input) { background-color: rgba(255, 255, 255, .12); }
+}
+
+/* HIG（Assistive：Reduce Transparency）：开启后玻璃卡退实心底、熄灭高光，
+   保证玻璃下文字对比度恒定 */
+@media (prefers-reduced-transparency: reduce) {
+  .card-style-glass .card {
+    background: rgba(255, 255, 255, .96);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .card-style-glass.dark .card {
+    background: rgba(20, 26, 40, .97);
+  }
+  .card-style-glass .card-sheen,
+  .card-style-glass .card-rim,
+  .card-style-glass .card-glow,
+  .card-style-glass .site-chip,
+  .card-style-glass .field :deep(.n-input) {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .card-style-glass .card-sheen,
+  .card-style-glass .card-rim,
+  .card-style-glass .card-glow {
+    opacity: 0;
+  }
+  .card-style-glass .site-chip {
+    background: rgba(255, 255, 255, .9);
+  }
+  .card-style-glass.dark .site-chip {
+    background: rgba(20, 26, 40, .92);
+  }
+  .card-style-glass .field :deep(.n-input) {
+    background-color: rgba(255, 255, 255, .9);
+  }
+  .card-style-glass.dark .field :deep(.n-input) {
+    background-color: rgba(255, 255, 255, .12);
+  }
+  .card-style-glass .submit {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 </style>
