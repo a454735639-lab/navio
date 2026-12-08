@@ -439,10 +439,7 @@ function handleResetRules() {
           <NFormItem>
             <template #label>
               <span class="font-bold">
-                <NFlex align="center">
-                  {{ $t('iconItem.cardStyle') }}
-                  <STip :content="$t('iconItem.cardStyleTip')" />
-                </NFlex>
+                {{ $t('iconItem.cardStyle') }}
               </span>
             </template>
             <div class="flex w-full items-center gap-2">
@@ -460,6 +457,10 @@ function handleResetRules() {
                 {{ $t('common.save') }}
               </NButton>
             </div>
+            <!-- 全宽一行内的说明文字，自然横排；不在 NGrid 窄列里不会被挤竖排 -->
+            <p class="mt-1 text-xs text-gray-400">
+              {{ $t('iconItem.cardStyleTip') }}
+            </p>
           </NFormItem>
 
           <NFormItem path="onlyName">
