@@ -18,3 +18,10 @@ service/*.log
 *.log
 master.tgz
 .DS_Store
+
+# 本地临时预览/截图
+preview-icons.html
+preview-icons.png
+after-login.png
+groups-scrolled.png
+login-page.png
