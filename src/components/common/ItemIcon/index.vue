@@ -33,14 +33,14 @@ const iconExt = computed(() => {
 
         <template v-else-if="itemIcon?.itemType === 2">
           <div v-if="iconExt === 'svg'" :style="{ backgroundColor: defaultBackground, ...defaultStyle }" class="flex justify-center items-center">
-            <img :src="itemIcon?.src" class="w-[35px] h-[35px]">
+            <img :src="itemIcon?.src" :style="{ width: `${Math.round(props.size * 0.5)}px`, height: `${Math.round(props.size * 0.5)}px` }">
           </div>
           <NImage v-else :style="{ backgroundColor: defaultBackground, ...defaultStyle }" :src="itemIcon?.src" preview-disabled />
         </template>
 
         <template v-else-if="itemIcon?.itemType === 3">
           <NAvatar :size="props.size" :style="{ backgroundColor: defaultBackground, color: props.color }">
-            <SvgIconOnline style="font-size: 35px;" :icon="itemIcon.text" />
+            <SvgIconOnline :style="{ fontSize: `${Math.round(props.size * 0.5)}px` }" :icon="itemIcon.text" />
           </NAvatar>
         </template>
       </template>
