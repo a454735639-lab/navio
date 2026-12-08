@@ -264,10 +264,8 @@ body {
     }
 }
 
-/* Docker 卡片：手机文字区随图标(56px)缩放宽。
-   scoped 里的同 media query 未随 vite 构建保留（线上只剩 80px），用全局 + !important 兜底覆盖。 */
-@media (max-width: 639px) {
-  .docker-metric-text {
-    max-width: calc(100% - 64px) !important;
-  }
+/* Docker 卡片：文字区宽度跟随图标容器(48px)，留 58px。
+   scoped 里的 media query 未随 vite 构建保留，用全局 + !important 兜底覆盖。 */
+.docker-metric-text {
+  max-width: calc(100% - 58px) !important;
 }
