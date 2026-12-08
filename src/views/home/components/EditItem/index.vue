@@ -444,7 +444,7 @@ function handleResetRules() {
                 <div class="flex w-full items-center gap-2">
                   <NSelect
                     v-model:value="groupCardStyle.style"
-                    class="flex-1"
+                    class="flex-1 min-w-0"
                     :options="getOptionsCardStyle()"
                   />
                   <NButton
@@ -456,7 +456,7 @@ function handleResetRules() {
                     {{ $t('common.save') }}
                   </NButton>
                 </div>
-                <p class="mt-1 text-xs text-gray-400">
+                <p class="mt-1 text-xs text-gray-400 whitespace-normal break-normal leading-5">
                   {{ $t('iconItem.cardStyleTip') }}
                 </p>
               </NFormItem>
