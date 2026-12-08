@@ -474,6 +474,8 @@
     "builtinApp": "Built-in app",
     "cardBackground": "Card background color",
     "cardType": "Card type",
+    "cardStyle": "Card style",
+    "cardStyleTip": "Group-level setting: Detail = large card (icon + title + description); Small = round icon + title only. Applies to all cards in this group after saving.",
     "containerFormTip": "After the container is updated, the container ID will become invalid and an exception reminder will appear. Just reselect the container.",
     "containerName": "Container",
     "currentPageLayerOpen": "Open in current page as layer",

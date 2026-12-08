@@ -13,14 +13,15 @@ import DockerCard from './itemCards/Docker.vue'
 
 import { ItemCards } from '@/views/home/components'
 import { deletes, edit } from '@/api/panel/itemIcon'
-import { getList as getGroupList } from '@/api/panel/itemIconGroup'
+import { getList as getGroupList, edit as editGroup } from '@/api/panel/itemIconGroup'
 import { t } from '@/locales'
 import { apiRespErrMsg } from '@/utils/cmn/apiMessage'
 import { PanelCardType, PanelPanelConfigStyleEnum } from '@/enums'
-import { defaultItemCardBackgroundColor } from '@/utils/defaultData'
+import { defaultItemCardBackgroundColor, defaultItemGroupInfoCardStyle } from '@/utils/defaultData'
 import { STip } from '@/components/common'
 import { useDomainLinks } from '@/hooks/useDomainLinks'
 import { useAuthStore } from '@/store'
+import { useTriggerUpdateItemData } from '@/hooks/useTriggerUpdateItemData'
 import { AdminAuthRole } from '@/enums/admin'
 
 interface Props {
@@ -60,10 +61,15 @@ interface Emit {
 
 const domainLinks = useDomainLinks()
 const authStore = useAuthStore()
+const triggerUpdateItemData = useTriggerUpdateItemData()
 
 const previewTransparentCanvas = ref(false)
 const model = ref<Panel.Info>(props.itemInfo ? { ...props.itemInfo } : { ...restoreDefault })
 const formRef = ref<FormInst | null>(null)
+
+// 卡片风格（分组级）：详情图标 / 小图标
+// 编辑弹窗打开时从分组列表取当前分组；没有就默认详情图标
+const groupCardStyle = ref<Panel.ItemGroupInfoCardStyle>({ ...defaultItemGroupInfoCardStyle })
 
 const defaultRules: FormRules = {
   title: {
@@ -80,7 +86,9 @@ const defaultRules: FormRules = {
 }
 const rules = ref<FormRules>({ ...defaultRules })
 
-// 卡片类型
+// 卡片类型（item 级）
+// 说明：「小图标」样式由分组级 cardStyle.style 控制（见下方"卡片风格"下拉），
+// 这里只保留 item 自身渲染组件的三种类型，避免用户误选"小图标"后表单字段消失。
 function getOptionsCardType() {
   const optionsCardType = [
     {
@@ -92,14 +100,6 @@ function getOptionsCardType() {
       label: t('iconItem.builtInApp'),
       value: PanelCardType.BuiltInApp,
     },
-    {
-      label: t('iconItem.smallIconCard'),
-      value: PanelCardType.IconCard,
-    },
-    // {
-    //   label: t('iconItem.iframeCard'),
-    //   value: 4,
-    // },
   ]
 
   if (authStore.userInfo?.role === AdminAuthRole.admin) {
@@ -110,6 +110,50 @@ function getOptionsCardType() {
   }
 
   return optionsCardType
+}
+
+// 卡片风格（分组级）：详情图标 / 小图标
+function getOptionsCardStyle() {
+  return [
+    {
+      default: true,
+      label: t('apps.baseSettings.detailIcon'),
+      value: PanelPanelConfigStyleEnum.info,
+    },
+    {
+      label: t('apps.baseSettings.smallIcon'),
+      value: PanelPanelConfigStyleEnum.icon,
+    },
+  ]
+}
+
+// 保存分组级卡片风格（异步，独立于 item 保存）
+async function saveGroupCardStyle() {
+  const gid = model.value.itemIconGroupId
+  if (!gid) {
+    ms.warning(t('form.required'))
+    return
+  }
+  // 先拉最新分组，避免覆盖其它字段
+  const { data, code } = await getGroupList<Common.ListResponse<Panel.ItemGroupInfo[]>>()
+  if (code !== 0) {
+    ms.error(t('common.saveFail'))
+    return
+  }
+  const group = data.list.find((g) => g.id === gid)
+  if (!group) {
+    ms.error(t('common.saveFail'))
+    return
+  }
+  const payload: Panel.ItemGroupInfo = { ...group, cardStyle: { ...group.cardStyle, ...groupCardStyle.value } }
+  const { code: c2 } = await editGroup<Panel.ItemGroupInfo>(payload)
+  if (c2 === 0) {
+    ms.success(t('common.saveSuccess'))
+    triggerUpdateItemData.triggerUpdate()
+  }
+  else {
+    ms.error(t('common.saveFail'))
+  }
 }
 
 // 更新值父组件传来的值
@@ -182,6 +226,10 @@ function getGroupListOptions() {
           label: element.title as string,
         })
       }
+
+      // 同步当前分组的卡片风格
+      const targetGroup = data.list.find((g) => g.id === model.value.itemIconGroupId)
+      groupCardStyle.value = targetGroup?.cardStyle ? { ...targetGroup.cardStyle } : { ...defaultItemGroupInfoCardStyle }
     }
     else {
       ms.error(`${t('iconItem.getGroupFail')}:${msg}`)
@@ -385,6 +433,34 @@ function handleResetRules() {
                 <NSelect v-model:value="model.cardType" :options="getOptionsCardType()" @update:value="handleResetRules" />
               </NFormItem>
             </NGridItem>
+
+            <NGridItem span="3 500:1">
+              <NFormItem>
+                <template #label>
+                  <span class="font-bold">
+                    {{ $t('iconItem.cardStyle') }}
+                  </span>
+                </template>
+                <div class="flex w-full items-center gap-2">
+                  <NSelect
+                    v-model:value="groupCardStyle.style"
+                    class="flex-1"
+                    :options="getOptionsCardStyle()"
+                  />
+                  <NButton
+                    type="primary"
+                    size="small"
+                    :disabled="!model.itemIconGroupId"
+                    @click="saveGroupCardStyle()"
+                  >
+                    {{ $t('common.save') }}
+                  </NButton>
+                </div>
+                <p class="mt-1 text-xs text-gray-400">
+                  {{ $t('iconItem.cardStyleTip') }}
+                </p>
+              </NFormItem>
+            </NGridItem>
           </NGrid>
 
           <NFormItem path="onlyName">
@@ -412,7 +488,7 @@ function handleResetRules() {
         <NCheckbox v-model:checked="expandAdvancedFeatures" class="mb-2" size="small">
           {{ $t('iconItem.moreOptions') }}
           <span class="text-xs text-gray-400">
-            ({{ $t('iconItem.cardBackground') }} , {{ $t('iconItem.iconGroup') }} , {{ $t('iconItem.cardType') }} , {{ $t('common.onlyName') }})
+            ({{ $t('iconItem.cardBackground') }} , {{ $t('iconItem.iconGroup') }} , {{ $t('iconItem.cardType') }} , {{ $t('iconItem.cardStyle') }} , {{ $t('common.onlyName') }})
           </span>
         </NCheckbox>
       </NForm>
