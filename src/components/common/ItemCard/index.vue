@@ -39,7 +39,7 @@ const propClass = ref(props.class)
       class="item-card-small"
     >
       <div
-        class="item-card-small-icon overflow-hidden rounded-xl w-[56px] h-[56px] mx-auto transition-all duration-200"
+        class="item-card-small-icon overflow-hidden rounded-xl w-[40px] h-[40px] mx-auto transition-all duration-200"
         :class="[propClass, { 'item-card-locked': sortStatus }]"
         :style="{
           'backgroundColor': backgroundColor ?? defaultBackground,
@@ -51,7 +51,7 @@ const propClass = ref(props.class)
 
       <div
         v-if="!iconTextIconHideTitle"
-        class="item-card-small-title text-center app-icon-text-shadow cursor-pointer mt-[2px] text-[12px]"
+        class="item-card-small-title text-center app-icon-text-shadow cursor-pointer mt-[2px] text-[11px]"
         :style="{ color: iconTextColor }"
       >
         {{ iconText }}

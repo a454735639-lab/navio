@@ -626,8 +626,8 @@ onUnmounted(() => {
     >
       <template #small>
         <NSpin :show="operationLoading">
-          <div class="app-icon-small-icon overflow-hidden w-[56px] h-[56px] mx-auto rounded-2xl relative">
-            <ItemIcon :item-icon="itemCardInfo?.icon" :size="56" :color="textColor" />
+          <div class="app-icon-small-icon overflow-hidden w-[40px] h-[40px] mx-auto rounded-2xl relative">
+            <ItemIcon :item-icon="itemCardInfo?.icon" :size="40" :color="textColor" />
             <div
               v-if="isShowBadgeStatus(containerState.runStatus as DockerContainerInfoState)"
               class="dot dot-small flex items-center justify-center border"

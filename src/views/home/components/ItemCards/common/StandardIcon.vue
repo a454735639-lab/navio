@@ -72,10 +72,10 @@ onMounted(() => {
     >
       <template #small>
         <div
-          class="app-icon-small-icon overflow-hidden w-[56px] h-[56px] mx-auto rounded-xl"
+          class="app-icon-small-icon overflow-hidden w-[40px] h-[40px] mx-auto rounded-xl"
           :title="itemInfo?.description"
         >
-          <ItemIcon :item-icon="itemInfo?.icon" :size="56" :color="textColor" />
+          <ItemIcon :item-icon="itemInfo?.icon" :size="40" :color="textColor" />
         </div>
         <div
           v-if="!iconTextIconHideTitle"
