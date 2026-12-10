@@ -284,6 +284,18 @@ body {
   line-height: 11px !important;
 }
 
+/* 横条卡片高度：图标缩到 30px 后卡片被内容压到约 37px、图标顶满边缘显局促。
+   给图标容器加上下 6px 留白把卡片撑到约 48px，图标文字尺寸不变、垂直居中。
+   用 !important 覆盖组件的 h-[36px] 固定高度；内层保持 36px 供图标居中。 */
+.app-icon-info-icon {
+  height: auto !important;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+.app-icon-info-icon > div {
+  height: 36px !important;
+}
+
 /* 手机端紧凑间距：图标缩小后原有间距显得过大，这里收紧。
    全局 + !important 覆盖 scoped 与 Tailwind 间距类（scoped 的 media query
    未随 vite 构建保留）。桌面端不受影响。 */
