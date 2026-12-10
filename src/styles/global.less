@@ -267,33 +267,32 @@ body {
 /* Docker 卡片：文字区宽度跟随图标容器(36px)，留 46px。
    scoped 里的 media query 未随 vite 构建保留，用全局 + !important 兜底覆盖。 */
 .docker-metric-text {
-  max-width: calc(100% - 46px) !important;
+  max-width: calc(100% - 56px) !important;
 }
 
-/* 详情卡片文字：与 30px 图标等比协调。
-   标题 10px/行高13px、描述 9px/行高11px。 */
+/* 详情卡片文字：与 40px 图标等比协调。
+   标题 12px/行高15px、描述 10px/行高13px。 */
 .app-icon-info-text-box-title,
 .app-icon-info-text-box-title .n-ellipsis {
-  font-size: 10px !important;
-  line-height: 13px !important;
+  font-size: 12px !important;
+  line-height: 15px !important;
 }
 
 .app-icon-info-text-box-description,
 .app-icon-info-text-box-description .n-ellipsis {
-  font-size: 9px !important;
-  line-height: 11px !important;
+  font-size: 10px !important;
+  line-height: 13px !important;
 }
 
-/* 横条卡片高度：图标缩到 30px 后卡片被内容压到约 37px、图标顶满边缘显局促。
-   给图标容器加上下 6px 留白把卡片撑到约 48px，图标文字尺寸不变、垂直居中。
-   用 !important 覆盖组件的 h-[36px] 固定高度；内层保持 36px 供图标居中。 */
+/* 横条卡片高度：图标 40px + 上下 6px 留白把卡片撑到约 52px，垂直居中。
+   用 !important 覆盖组件的固定高度；内层保持 46px 供图标居中。 */
 .app-icon-info-icon {
   height: auto !important;
   padding-top: 6px !important;
   padding-bottom: 6px !important;
 }
 .app-icon-info-icon > div {
-  height: 36px !important;
+  height: 46px !important;
 }
 
 /* 手机端紧凑间距：图标缩小后原有间距显得过大，这里收紧。

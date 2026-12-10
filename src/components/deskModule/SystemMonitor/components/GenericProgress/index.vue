@@ -46,7 +46,7 @@ const displayInt = computed(() => {
 <template>
   <template v-if="cardTypeStyle === PanelPanelConfigStyleEnum.info">
     <div class="flex flex-col items-center justify-center w-full py-1">
-      <div class="relative" style="width: 30px; height: 30px;">
+      <div class="relative" style="width: 40px; height: 40px;">
         <svg viewBox="0 0 100 100" style="width: 100%; height: 100%;">
           <circle cx="50" cy="50" :r="R" fill="none" :stroke="progressRailColor" stroke-width="8" stroke-opacity="0.3" />
           <circle
@@ -56,11 +56,11 @@ const displayInt = computed(() => {
           />
         </svg>
         <div class="absolute inset-0 flex items-center justify-center" :style="{ color: isWarning ? activeColor : textColor }">
-          <span style="font-size: 12px; font-weight: 600; line-height: 1;">{{ displayInt }}</span>
-          <span style="font-size: 8px; margin-left: 1px; margin-bottom: 2px;">%</span>
+          <span style="font-size: 14px; font-weight: 600; line-height: 1;">{{ displayInt }}</span>
+          <span style="font-size: 9px; margin-left: 1px; margin-bottom: 2px;">%</span>
         </div>
       </div>
-      <div class="mt-1 text-xs font-medium text-center w-full px-1" :style="{ color: isWarning ? activeColor : textColor }">
+      <div class="mt-1 text-[11px] font-medium text-center w-full px-1" :style="{ color: isWarning ? activeColor : textColor }">
         <NEllipsis>{{ infoCardLeftText }}</NEllipsis>
       </div>
       <div class="text-[10px] opacity-60 text-center w-full px-1 mt-[2px]" :style="{ color: textColor }">

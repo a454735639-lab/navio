@@ -43,15 +43,15 @@ const textColor = computed(() => {
       :style="{ background: itemInfo?.icon?.backgroundColor || defaultBackground }"
     >
       <!-- 图标 -->
-      <div class="app-icon-info-icon w-[36px] h-[36px]">
-        <div class="w-[36px] h-full flex items-center justify-center ">
-          <ItemIcon :item-icon="itemInfo?.icon" force-background="transparent" :size="30" class="overflow-hidden rounded-xl" />
+      <div class="app-icon-info-icon w-[46px] h-[46px]">
+        <div class="w-[46px] h-full flex items-center justify-center ">
+          <ItemIcon :item-icon="itemInfo?.icon" force-background="transparent" :size="40" class="overflow-hidden rounded-xl" />
         </div>
       </div>
 
       <!-- 文字 -->
       <!-- 如果为纯白色，将自动根据背景的明暗计算字体的黑白色 -->
-      <div class="text-white flex items-center" :style="{ color: (iconTextColor === '#ffffff') ? textColor : iconTextColor, maxWidth: 'calc(100% - 46px)' }">
+      <div class="text-white flex items-center" :style="{ color: (iconTextColor === '#ffffff') ? textColor : iconTextColor, maxWidth: 'calc(100% - 56px)' }">
         <div class="app-icon-info-text-box w-full">
           <div class="app-icon-info-text-box-title font-semibold w-full">
             <NEllipsis>

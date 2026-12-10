@@ -130,7 +130,7 @@ onUnmounted(() => {
     <template #trigger>
       <!-- 详情风格：与其他环形仪表保持同构（环 + 标题 + 数值） -->
       <div v-if="cardTypeStyle === PanelPanelConfigStyleEnum.info" class="flex flex-col items-center justify-center w-full py-1">
-        <div class="relative" style="width: 30px; height: 30px;">
+        <div class="relative" style="width: 40px; height: 40px;">
           <svg viewBox="0 0 100 100" style="width: 100%; height: 100%;">
             <circle cx="50" cy="50" :r="R" fill="none" :stroke="progressRailColor" stroke-width="8" stroke-opacity="0.3" />
             <circle
@@ -140,15 +140,15 @@ onUnmounted(() => {
             />
           </svg>
           <div class="absolute inset-0 flex flex-col items-center justify-center" :style="{ color: isWarning ? activeColor : textColor }">
-            <span style="font-size: 12px; font-weight: 600; line-height: 1;">{{ mainParts.value }}</span>
-            <span style="font-size: 8px; line-height: 1.2; opacity: 0.75;">{{ mainParts.unit }}</span>
+            <span style="font-size: 14px; font-weight: 600; line-height: 1;">{{ mainParts.value }}</span>
+            <span style="font-size: 9px; line-height: 1.2; opacity: 0.75;">{{ mainParts.unit }}</span>
           </div>
         </div>
-        <div class="mt-1 text-xs font-medium text-center w-full px-1" :style="{ color: isWarning ? activeColor : textColor }">
+        <div class="mt-1 text-[11px] font-medium text-center w-full px-1" :style="{ color: isWarning ? activeColor : textColor }">
           {{ $t('deskModule.systemMonitor.network') }}
         </div>
         <!-- 上下行速率并排（同色系，避免蓝橙混杂） -->
-        <div class="flex items-center justify-center w-full gap-2 mt-[2px]" style="font-size: 10px; line-height: 1.3;">
+        <div class="flex items-center justify-center w-full gap-2 mt-[2px]" style="font-size: 11px; line-height: 1.3;">
           <span class="truncate" :style="{ color: activeColor }" :title="`${$t('deskModule.systemMonitor.upload')} ${formatSpeed(speed.tx)}`">
             ↑{{ formatSpeed(speed.tx) }}
           </span>
