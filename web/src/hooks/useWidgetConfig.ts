@@ -7,6 +7,7 @@ import {
   EMPTY_PENDING_DELETE_SET,
   widgetPendingDeletes,
 } from '@/lib/pending-delete';
+import { WIDGET_REGISTRY } from '@/lib/widgets/registry';
 import { ApiError } from '@/lib/request/ApiError';
 import { widgetsApi } from '@/services/widgets';
 import type { WidgetInstance, WidgetKey, WidgetSize } from '@/types';
@@ -71,6 +72,9 @@ export function useWidgetInstances(): UseWidgetInstancesResult {
   const instances = useMemo(
     () =>
       (instData?.items ?? [])
+        // 过滤掉 Navio 已移除的 widget 类型（旧偏好可能残留 qbittorrent / port-helper），
+        // 否则 WIDGET_REGISTRY[key] 为 undefined 会导致整页渲染崩溃
+        .filter((i) => i.widgetKey in WIDGET_REGISTRY)
         .filter((i) => !hiddenWidgetIds.has(i.id))
         .slice()
         .sort((a, b) => a.order - b.order),

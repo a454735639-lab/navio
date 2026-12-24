@@ -74,7 +74,10 @@ export function WidgetBar({ initialInstances }: WidgetBarProps) {
   // 加载完成后信任 instances（即使为空），否则删除全部 widget 后
   // 会持续回退到 SSR 种子数据导致"删不掉"的 bug
   const effectiveInstances = useMemo(
-    () => (isLoading ? (initialInstances ?? []) : instances),
+    () =>
+      (isLoading ? (initialInstances ?? []) : instances).filter(
+        (i) => i.widgetKey in WIDGET_REGISTRY,
+      ),
     [instances, initialInstances, isLoading],
   );
 
