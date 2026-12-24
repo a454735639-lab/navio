@@ -14,7 +14,10 @@ export const versionApi = {
   getCurrent: async (): Promise<string> => {
     try {
       const about = await aboutApi.get();
-      return String(about?.version ?? APP_VERSION);
+      // Navio 的 /api/about 实际返回 versionName（如 "1.8.1-oss\n"）与 versionCode，
+      // 不是 version；去掉尾部换行后再展示
+      const raw = about?.versionName ?? about?.version ?? APP_VERSION;
+      return String(raw).trim() || APP_VERSION;
     } catch {
       return APP_VERSION;
     }

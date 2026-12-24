@@ -79,7 +79,9 @@ export function SearchBox({
     try {
       const { items } = await searchApi.search(query);
       const matched = items.find(
-        (item) => item.card.name.trim().toLowerCase() === query.toLowerCase(),
+        (item) =>
+          String(item.card?.name ?? '').trim().toLowerCase() ===
+          query.toLowerCase(),
       );
       const url =
         matched && (matched.card.externalUrl || matched.card.internalUrl);

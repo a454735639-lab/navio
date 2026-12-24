@@ -41,15 +41,16 @@ export function AccountForm() {
     };
   }, []);
 
-  const isDirty = username.trim() !== originalUsername && !!username.trim();
+  const safeUsername = String(username ?? '');
+  const isDirty = safeUsername.trim() !== originalUsername && !!safeUsername.trim();
 
   const handleSave = async () => {
     if (!isDirty) return;
     setSaving(true);
     setMessage(null);
     try {
-      await accountApi.update({ name: username.trim() });
-      setOriginalUsername(username.trim());
+      await accountApi.update({ name: safeUsername.trim() });
+      setOriginalUsername(safeUsername.trim());
       setMessage({ type: 'success', text: '已保存' });
     } catch (e) {
       if (e instanceof ApiError && e.isNetworkError) {

@@ -9,7 +9,7 @@ export const RELEASES_LATEST_URL =
 
 /** 解析 vX.Y.Z 版本号为 [major, minor, patch]，非法格式返回 null */
 export function parseVersion(version: string): [number, number, number] | null {
-  const match = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(version.trim());
+  const match = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(String(version ?? '').trim());
   if (!match) return null;
   return [Number(match[1]), Number(match[2]), Number(match[3])];
 }

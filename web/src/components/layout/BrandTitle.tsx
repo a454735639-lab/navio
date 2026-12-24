@@ -34,7 +34,7 @@ export function BrandTitle({
   className = '',
   accent = true,
 }: BrandTitleProps) {
-  const chars = [...title.trim()];
+  const chars = [...String(title ?? '').trim()];
   const accentIndex = accent ? findAccentIndex(chars) : -1;
 
   if (accentIndex >= 0) {

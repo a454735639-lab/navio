@@ -21,7 +21,7 @@ export const searchApi = {
     query: string,
     _opts: { signal?: AbortSignal } = {},
   ): Promise<{ items: ReturnType<typeof searchCards> }> => {
-    const keyword = query.trim();
+    const keyword = String(query ?? '').trim();
     if (!keyword) return { items: [] };
 
     const groups = await fetchGroupedRaw();

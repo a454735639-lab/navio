@@ -109,7 +109,7 @@ function getPinyinInitials(text: string): string {
  * @returns 命中的卡片（带命中信息），按得分降序排序
  */
 export function searchCards(cards: Card[], query: string): SearchHit[] {
-  const trimmed = query.trim();
+  const trimmed = String(query ?? '').trim();
   if (!trimmed) return [];
 
   const results: SearchHit[] = [];

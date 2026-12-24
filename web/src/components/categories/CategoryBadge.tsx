@@ -18,7 +18,7 @@ interface CategoryBadgeProps {
 
 /** 将 hex 色转为指定不透明度的 rgba */
 function hexToRgba(hex: string, alpha: number): string | null {
-  const m = /^#?([\da-f]{6})$/i.exec(hex.trim());
+  const m = /^#?([\da-f]{6})$/i.exec(String(hex ?? '').trim());
   if (!m) return null;
   const n = Number.parseInt(m[1], 16);
   const r = (n >> 16) & 255;
