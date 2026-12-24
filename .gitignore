@@ -1,6 +1,10 @@
 # 前端依赖 / 构建产物
 node_modules/
 dist/
+.next/
+web/out/
+web/next-env.d.ts
+*.tsbuildinfo
 
 # 后端构建产物 & 本地运行目录
 service/sun-panel-build/

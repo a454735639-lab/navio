@@ -1,25 +1,24 @@
-# build frontend
+# build frontend（Navigation UI：Next.js 静态导出）
 # 固定到 host 平台(BUILDPLATFORM)原生编译, 避免 arm64 目标下 QEMU 模拟 node/esbuild 触发
 # exit 132 (SIGILL); 前端产物 JS/CSS 无架构差异, 打进 arm64 运行时无影响
-FROM --platform=$BUILDPLATFORM node AS web_image
+#
+# 使用 Node 24：Tailwind v4 依赖的 magic-string 需要支持 require(esm) 的 Node 版本；
+# 同时在 web/package.json 里用 overrides 固定了 magic-string@0.30.21。
+# npm run build 会把 out/ 同步到 /build/dist，下游 COPY 路径保持不变。
+FROM --platform=$BUILDPLATFORM node:24-alpine AS web_image
 
-# 华为源
-# RUN npm config set registry https://repo.huaweicloud.com/repository/npm/
+WORKDIR /build/web
 
-RUN npm install pnpm@9 -g
+COPY ./web/package.json ./web/package-lock.json ./
 
-WORKDIR /build
+# --ignore-scripts：跳过依赖的 postinstall（本项目不需要原生编译），
+# 也避免构建环境缺少编译工具链时失败
+RUN npm ci --ignore-scripts
 
-COPY ./package.json /build
-
-COPY ./pnpm-lock.yaml /build
-
-RUN pnpm install
-
-COPY . /build
+COPY ./web ./
 
 ENV NODE_OPTIONS=--max-old-space-size=2048
-RUN pnpm run build
+RUN npm run build
 
 # build backend
 # go.mod 需要 go >= 1.25.0；sqlite 已换纯 Go 驱动(glebarez)，无 cgo，

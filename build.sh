@@ -23,11 +23,11 @@ debugInfo() {
 }
 
 buildFrontend() {
-  cd $REPO
+  cd "$REPO/web"
   pwd
-#   npm install pnpm -g
-  pnpm install
-  pnpm run build
+  # 前端已改为 React/Next.js 静态导出，产物由 copy-dist.mjs 同步到 $REPO/dist
+  npm install --ignore-scripts
+  npm run build
 }
 
 buildBackEndAssets() {
